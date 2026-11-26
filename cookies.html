@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Politique de cookies — CroqFruit</title>
 <meta name="description" content="Les cookies et traceurs utilisés par le site CroqFruit, et comment les gérer.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="css/style.css">
 <script src="js/layout.js"></script>
 </head>
@@ -63,7 +66,7 @@
       </div>
 
       <h2 id="tiers">3. Services tiers</h2>
-      <p>Pour afficher le site, votre navigateur charge une bibliothèque JavaScript depuis jsDelivr. Cette requête transmet votre adresse IP à ce prestataire. Plus d'informations dans la <a href="politique-confidentialite.html#destinataires">politique de confidentialité</a>.</p>
+      <p>Les polices et les bibliothèques du site sont hébergées sur le site lui-même : aucune ressource n'est chargée chez un tiers pour l'afficher. En revanche, lorsque vous consultez la boutique, créez un compte ou vous connectez, votre navigateur communique avec Supabase, qui héberge la base de données et l'authentification, et lui transmet donc votre adresse IP. Plus d'informations dans la <a href="politique-confidentialite.html#destinataires">politique de confidentialité</a>.</p>
 
       <h2 id="gerer">4. Gérer vos choix</h2>
       <p>Vous pouvez à tout moment supprimer les données enregistrées par le site depuis les paramètres de votre navigateur (« effacer les données de navigation » ou « données de sites »). Attention : cela vous déconnectera et videra votre panier.</p>
@@ -73,7 +76,7 @@
 
 <site-footer></site-footer>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/vendor/supabase.js"></script>
 <script src="js/supabase-client.js"></script>
 <script src="js/cart.js"></script>
 <script src="js/auth.js"></script>

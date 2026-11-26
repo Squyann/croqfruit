@@ -1,0 +1,19 @@
+# Ce fichier indique aux moteurs de recherche ce qu'ils peuvent parcourir. Ce n'est PAS une protection :
+# la sécurité des comptes et de l'administration repose sur la base de données, pas sur ce fichier.
+#
+# Il doit se trouver à la racine du domaine (https://<domaine>/robots.txt).
+# Une fois le site en ligne, ajouter ici l'adresse du plan du site s'il en existe un :
+#   Sitemap: https://<domaine>/sitemap.xml
+
+User-agent: *
+# Espace d'administration
+Disallow: /admin/
+# Espace client, panier et tunnel de commande
+Disallow: /compte
+Disallow: /commande
+Disallow: /panier.html
+# Pages de connexion et de gestion du mot de passe
+Disallow: /connexion.html
+Disallow: /inscription.html
+Disallow: /mot-de-passe-oublie.html
+Disallow: /reinitialiser-mot-de-passe.html

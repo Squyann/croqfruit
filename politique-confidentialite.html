@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Politique de confidentialité — CroqFruit</title>
 <meta name="description" content="Comment CroqFruit collecte, utilise et protège vos données personnelles, et comment exercer vos droits RGPD.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="css/style.css">
 <script src="js/layout.js"></script>
 </head>
@@ -95,11 +98,11 @@
         <li><strong>Le livreur</strong> : il reçoit votre nom, votre adresse, votre téléphone et vos instructions de livraison ;</li>
         <li><strong>Service d'envoi d'emails</strong> : Brevo, qui envoie les emails de confirmation de commande (il reçoit votre nom, votre adresse email, votre adresse de livraison et le contenu de la commande) <mark class="todo">[à confirmer : lieu de traitement des données par Brevo et contrat de sous-traitance]</mark>. Les emails de création de compte et de réinitialisation de mot de passe passent par le service que vous aurez configuré dans Supabase : <mark class="todo">[nom, s'il est différent]</mark>.</li>
       </ul>
-      <p>Pour afficher le site, votre navigateur charge également une bibliothèque JavaScript depuis jsDelivr. Cette requête transmet votre adresse IP à ce prestataire.</p>
+      <p>Les polices et les bibliothèques du site sont hébergées sur le site lui-même : aucune ressource n'est chargée chez un tiers pour l'afficher. Votre navigateur communique en revanche avec Supabase lorsque vous consultez la boutique, créez un compte ou vous connectez, ce qui lui transmet votre adresse IP.</p>
       <p>Nous ne vendons pas vos données.</p>
 
       <h2 id="transferts">4. Transferts hors Union européenne</h2>
-      <p>Vos données sont hébergées dans l'Union européenne. Certains prestataires (par exemple Supabase Inc. ou Google) étant établis hors de l'Union, ils peuvent y avoir accès ou traiter des données techniques. Ces transferts sont encadrés par les garanties prévues par le RGPD : <mark class="todo">[à vérifier avec chaque prestataire : clauses contractuelles types, cadre de protection des données UE–États-Unis…]</mark>.</p>
+      <p>Vos données sont hébergées dans l'Union européenne. Certains prestataires (par exemple Supabase Inc.) étant établis hors de l'Union, ils peuvent y avoir accès ou traiter des données techniques. Ces transferts sont encadrés par les garanties prévues par le RGPD : <mark class="todo">[à vérifier avec chaque prestataire : clauses contractuelles types, cadre de protection des données UE–États-Unis…]</mark>.</p>
 
       <h2 id="droits">5. Vos droits</h2>
       <p>Conformément au RGPD et à la loi Informatique et Libertés, vous disposez des droits suivants sur vos données : accès, rectification, effacement, limitation du traitement, opposition, et portabilité lorsque le traitement repose sur le contrat. Vous pouvez aussi définir des directives sur le sort de vos données après votre décès.</p>
@@ -119,7 +122,7 @@
 
 <site-footer></site-footer>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/vendor/supabase.js"></script>
 <script src="js/supabase-client.js"></script>
 <script src="js/cart.js"></script>
 <script src="js/auth.js"></script>

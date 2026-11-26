@@ -1,6 +1,8 @@
 # CroqFruit
 
-Site de livraison de fruits et légumes : un primeur qui achète ses produits auprès de producteurs et les livre chez des particuliers. Site statique (HTML / CSS / JavaScript, aucun outil de build), avec Supabase pour les produits, les comptes et — bientôt — les commandes.
+Site de livraison de fruits et légumes : un primeur qui achète ses produits auprès de producteurs et les livre chez des particuliers. Site statique (HTML / CSS / JavaScript, aucun outil de build), avec Supabase pour les produits, les comptes, les commandes et les messages, et Brevo pour les emails.
+
+**Avant l'ouverture : voir [A-FAIRE.md](A-FAIRE.md)** (réglages, contenu et informations à fournir, avec un questionnaire pour le primeur).
 
 ## Aperçu local
 
@@ -104,6 +106,7 @@ css/home.css        accueil uniquement
 css/boutique.css    boutique (cartes produit, bulle de description), tiroir panier
 css/dashboard.css   espace client et administration
 js/layout.js        en-tête, pied de page et menus (balises <site-header>, <site-footer>, <dash-nav>)
+js/vendor/          bibliothèque Supabase hébergée sur le site, version figée (voir js/vendor/README.md)
 js/supabase-client.js   connexion Supabase + lecture des produits
 js/auth.js          état de connexion partagé, déconnexion, réinitialisation du mot de passe, messages d'erreur
 js/cart.js          panier (stocké dans le navigateur)
@@ -114,7 +117,17 @@ js/boutique.js, panier.js, commande.js, commande-confirmee.js, livraison.js, con
 js/admin-dashboard.js, admin-produits.js, admin-produit-edition.js, admin-clients.js,
   admin-commandes.js, admin-commande.js, admin-livraisons.js, admin-messages.js            logique des pages admin
 supabase/functions/send-emails/   fonction Edge d'envoi des emails de commande (voir « Emails automatiques »)
+favicon.svg, favicon.ico, apple-touch-icon.png   icône du site (onglet du navigateur, écran d'accueil iPhone), tirée du logo
+robots.txt          consignes aux moteurs de recherche (administration, compte et commande exclus)
 ```
+
+### Ressources externes
+
+Le site ne charge **rien chez un tiers pour s'afficher** : ni polices (celles du système), ni bibliothèque (la bibliothèque Supabase est dans `js/vendor/`). Les seules communications avec l'extérieur sont celles avec Supabase (données et comptes) et, côté serveur, avec Brevo (emails). Garder cette règle simplifie la politique de confidentialité : avant d'ajouter un script, une police ou un outil de statistiques externe, il faudrait mettre à jour la politique de confidentialité et la page cookies.
+
+### Moteurs de recherche
+
+`robots.txt` doit être placé à la **racine du domaine** (`https://<domaine>/robots.txt`) : si le site est publié dans un sous-dossier, il ne sera pas pris en compte. Une fois le site en ligne, y ajouter la ligne `Sitemap: https://<domaine>/sitemap.xml` si l'on crée un plan du site (pas encore fait). Les pages privées (compte, panier, commande, connexion, administration) portent aussi une balise `noindex`.
 
 ### Apparence
 
