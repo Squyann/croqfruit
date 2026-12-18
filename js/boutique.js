@@ -2,22 +2,46 @@ let allProducts = [];
 let productsById = new Map();
 let activeCategory = 'all';
 
-function renderQtyControl(productId) {
-  const qty = Cart.getQty(productId);
-  if (qty === 0) {
-    return `<button type="button" class="btn btn-primary btn-sm" data-action="add">Ajouter</button>`;
-  }
+// Quantité choisie sur chaque carte, avant « Valider ». Par défaut : celle déjà dans le panier,
+// sinon 1 kg, 1 barquette ou 1 pièce.
+const chosenQty = new Map();
+
+function defaultQty(product) {
+  return Cart.getQty(product.id) || (product.unit === 'kg' ? 1 : qtyStep(product.unit));
+}
+
+function renderBuyControl(product) {
+  const qty = chosenQty.get(product.id) ?? defaultQty(product);
+  const inCart = Cart.getQty(product.id);
+  const step = formatQty(qtyStep(product.unit), product.unit);
   return `
-    <div class="stepper" role="group" aria-label="Quantité">
-      <button type="button" data-action="decrement" aria-label="Retirer un">−</button>
-      <span class="stepper-qty">${qty}</span>
-      <button type="button" data-action="increment" aria-label="Ajouter un">+</button>
-    </div>`;
+    <div class="product-buy">
+      <div class="stepper" role="group" aria-label="Quantité de ${escapeHtml(product.name)}">
+        <button type="button" data-action="decrement" aria-label="Retirer ${escapeHtml(step)}" ${qty <= qtyStep(product.unit) ? 'disabled' : ''}>−</button>
+        <span class="stepper-qty" aria-live="polite">${escapeHtml(formatQty(qty, product.unit))}</span>
+        <button type="button" data-action="increment" aria-label="Ajouter ${escapeHtml(step)}">+</button>
+      </div>
+      <button type="button" class="btn btn-primary btn-sm" data-action="validate">Valider</button>
+    </div>
+    <p class="product-in-cart" ${inCart ? '' : 'hidden'}>Dans votre panier : ${escapeHtml(formatQty(inCart, product.unit))}</p>`;
 }
 
 function updateCardControl(productId) {
-  const card = document.querySelector(`.product-card[data-product-id="${productId}"] [data-qty-control]`);
-  if (card) card.innerHTML = renderQtyControl(productId);
+  const product = productsById.get(productId);
+  const slot = document.querySelector(`.product-card[data-product-id="${productId}"] [data-qty-control]`);
+  if (product && slot) slot.innerHTML = renderBuyControl(product);
+}
+
+// Après « Valider » : le bouton confirme brièvement l'ajout.
+function flashValidated(productId) {
+  const button = document.querySelector(`.product-card[data-product-id="${productId}"] [data-action="validate"]`);
+  if (!button) return;
+  button.textContent = 'Ajouté ✓';
+  button.classList.add('is-done');
+  setTimeout(() => {
+    button.textContent = 'Valider';
+    button.classList.remove('is-done');
+  }, 1600);
 }
 
 // Petite bulle « i » qui affiche la description du produit, s'il y en a une.
@@ -48,8 +72,8 @@ function renderProductCard(product) {
             <span class="product-price">${formatPrice(product.price)} <span class="product-unit">/ ${escapeHtml(product.unit)}</span></span>
             ${perKilo === null ? '' : `<span class="product-price-kilo">soit ${formatPrice(perKilo)} / kg</span>`}
           </div>
-          <div data-qty-control>${renderQtyControl(product.id)}</div>
         </div>
+        <div data-qty-control>${renderBuyControl(product)}</div>
       </div>
     </article>`;
 }
@@ -60,6 +84,8 @@ function renderFilters(categories) {
     container.innerHTML = '';
     return;
   }
+  // Fruits, Légumes, Épicerie dans cet ordre, puis une éventuelle autre catégorie (ancien produit).
+  categories.sort((a, b) => (PRODUCT_CATEGORIES.indexOf(a) + 1 || 99) - (PRODUCT_CATEGORIES.indexOf(b) + 1 || 99));
   const chips = ['all', ...categories];
   container.innerHTML = chips
     .map((cat) => {
@@ -152,14 +178,22 @@ document.getElementById('products-grid').addEventListener('click', (event) => {
   const productId = card?.dataset.productId;
   if (!productId) return;
 
+  const product = productsById.get(productId);
+  if (!product) return;
+  const step = qtyStep(product.unit);
+  const current = chosenQty.get(productId) ?? defaultQty(product);
+
   const action = button.dataset.action;
-  if (action === 'add') {
-    const product = productsById.get(productId) ?? allProducts.find((p) => String(p.id) === productId);
-    if (product) Cart.add(product);
-  } else if (action === 'increment') {
-    Cart.setQty(productId, Cart.getQty(productId) + 1);
+  if (action === 'increment') {
+    chosenQty.set(productId, Math.min(roundQty(current + step, product.unit), 99));
   } else if (action === 'decrement') {
-    Cart.setQty(productId, Cart.getQty(productId) - 1);
+    chosenQty.set(productId, Math.max(roundQty(current - step, product.unit), step));
+  } else if (action === 'validate') {
+    Cart.put(product, current);
+    chosenQty.delete(productId);
+    updateCardControl(productId);
+    flashValidated(productId);
+    return;
   }
   updateCardControl(productId);
 });
@@ -193,13 +227,13 @@ function renderCartRow(item) {
       <div class="cart-row-media">${renderMedia(item)}</div>
       <div class="cart-row-info">
         <span class="cart-row-name">${escapeHtml(item.name)}</span>
-        <span class="cart-row-price">${formatPrice(item.price)} / ${escapeHtml(item.unit)}</span>
+        <span class="cart-row-price">${formatPrice(item.price)} / ${escapeHtml(item.unit)} · ${formatPrice(lineTotal(item.price, item.qty))}</span>
       </div>
       <div class="cart-row-actions">
-        <div class="stepper" role="group" aria-label="Quantité">
-          <button type="button" data-action="decrement" aria-label="Retirer un">−</button>
-          <span class="stepper-qty">${item.qty}</span>
-          <button type="button" data-action="increment" aria-label="Ajouter un">+</button>
+        <div class="stepper" role="group" aria-label="Quantité de ${escapeHtml(item.name)}">
+          <button type="button" data-action="decrement" aria-label="Retirer ${escapeHtml(formatQty(qtyStep(item.unit), item.unit))}">−</button>
+          <span class="stepper-qty">${escapeHtml(formatQty(item.qty, item.unit))}</span>
+          <button type="button" data-action="increment" aria-label="Ajouter ${escapeHtml(formatQty(qtyStep(item.unit), item.unit))}">+</button>
         </div>
         <button type="button" class="cart-row-remove" data-action="remove" aria-label="Retirer ${escapeHtml(item.name)} du panier">✕</button>
       </div>
@@ -215,12 +249,13 @@ document.getElementById('cart-drawer-items').addEventListener('click', (event) =
 
   const action = button.dataset.action;
   if (action === 'increment') {
-    Cart.setQty(productId, Cart.getQty(productId) + 1);
+    Cart.step(productId, 1);
   } else if (action === 'decrement') {
-    Cart.setQty(productId, Cart.getQty(productId) - 1);
+    Cart.step(productId, -1);
   } else if (action === 'remove') {
     Cart.remove(productId);
   }
+  chosenQty.delete(productId);
   updateCardControl(productId);
 });
 

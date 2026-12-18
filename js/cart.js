@@ -1,5 +1,25 @@
 // Panier client, persisté dans localStorage. Partagé entre toutes les pages.
+// Quantités : par 0,5 kg pour un produit au kilo, par 1 pour la barquette ou la pièce (qtyStep, js/utils.js).
 const CART_STORAGE_KEY = 'croqfruit:cart';
+
+// Pas de quantité d'un produit : 0,5 au kilo, 1 sinon (barquette, pièce, ou ancienne unité).
+function qtyStep(unit) {
+  return unit === 'kg' ? 0.5 : 1;
+}
+
+// Arrondit une quantité au pas de son unité (évite 1.4999… après des additions).
+function roundQty(qty, unit) {
+  const step = qtyStep(unit);
+  return Math.round(Number(qty) / step) * step;
+}
+
+// Montant d'une ligne, arrondi au centime comme en base (order_items.line_total).
+// Calcul en entiers (centimes × dixièmes) pour éviter les erreurs d'arrondi des nombres à virgule :
+// 6,95 € × 1,5 kg = 10,425 → 10,43 €, comme round() en base.
+function lineTotal(price, qty) {
+  const tenthsOfCents = Math.round(Number(price) * 100) * Math.round(Number(qty) * 10);
+  return Math.round(tenthsOfCents / 10) / 100;
+}
 
 let cartItems = loadCart();
 const cartListeners = [];
@@ -29,10 +49,16 @@ const Cart = {
   getQty(productId) {
     return cartItems.find((item) => item.id === productId)?.qty ?? 0;
   },
-  add(product) {
+  // Met le produit dans le panier avec cette quantité (bouton « Valider » de la boutique).
+  put(product, qty) {
+    const rounded = roundQty(qty, product.unit);
+    if (rounded <= 0) {
+      Cart.remove(product.id);
+      return;
+    }
     const existing = cartItems.find((item) => item.id === product.id);
     if (existing) {
-      existing.qty += 1;
+      existing.qty = rounded;
     } else {
       cartItems.push({
         id: product.id,
@@ -40,10 +66,16 @@ const Cart = {
         price: product.price,
         unit: product.unit,
         image_url: product.image_url || '',
-        qty: 1,
+        qty: rounded,
       });
     }
     saveCart();
+  },
+  // Ajoute (+1) ou retire (−1) un pas de quantité ; à zéro, le produit quitte le panier.
+  step(productId, direction) {
+    const item = cartItems.find((entry) => entry.id === productId);
+    if (!item) return;
+    Cart.setQty(productId, roundQty(item.qty + direction * qtyStep(item.unit), item.unit));
   },
   setQty(productId, qty) {
     if (qty <= 0) {
@@ -82,22 +114,25 @@ const Cart = {
     });
     cartItems.forEach((item) => {
       const product = fresh.get(item.id);
-      if (Number(product.price) !== Number(item.price)) result.repriced.push(product.name);
+      if (Number(product.price) !== Number(item.price) || product.unit !== item.unit) result.repriced.push(product.name);
       Object.assign(item, {
         name: product.name,
         price: product.price,
         unit: product.unit,
         image_url: product.image_url || '',
+        // Unité changée (ex. kg → pièce) : la quantité est ramenée au pas de la nouvelle unité.
+        qty: Math.max(roundQty(item.qty, product.unit), qtyStep(product.unit)),
       });
     });
     saveCart();
     return result;
   },
+  // Nombre de produits différents (pastille du panier, « 3 articles »).
   getCount() {
-    return cartItems.reduce((sum, item) => sum + item.qty, 0);
+    return cartItems.length;
   },
   getSubtotal() {
-    return cartItems.reduce((sum, item) => sum + item.qty * item.price, 0);
+    return Math.round(cartItems.reduce((sum, item) => sum + lineTotal(item.price, item.qty), 0) * 100) / 100;
   },
   subscribe(listen) {
     cartListeners.push(listen);

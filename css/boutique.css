@@ -73,7 +73,17 @@
 .product-price{ font-weight: 800; font-size: 1.15rem; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .product-unit{ font-weight: 400; letter-spacing: 0; color: var(--ink-soft); font-size: 0.85rem; }
 .product-price-kilo{ font-size: 0.8rem; color: var(--ink-soft); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.product-row .btn-sm{ padding: 0.55em 1.05em; }
+/* Choix de la quantité puis « Valider » */
+/* Si la carte est étroite, « Valider » passe sous le choix de quantité, sur toute la largeur */
+.product-buy{ display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.75rem; }
+.product-buy .stepper{ flex: 1 1 9.5rem; justify-content: space-between; }
+.product-buy .stepper-qty{ white-space: nowrap; }
+.product-buy .btn{ flex: 1 0 auto; padding: 0.6em 1.1em; }
+.product-buy .btn.is-done{ background: var(--leaf); box-shadow: none; }
+.product-in-cart{ margin: 0.5rem 0 0; font-size: 0.8rem; font-weight: 600; color: var(--leaf); }
+.stepper button:disabled{ opacity: 0.35; cursor: not-allowed; }
+.stepper button:disabled:hover{ background: var(--paper-deep); color: var(--ink); }
+.cart-row .stepper-qty{ min-width: 3.6em; white-space: nowrap; }
 
 /* petite bulle « i » : description du produit */
 .info-wrap{ position: relative; flex: none; }

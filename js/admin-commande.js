@@ -21,7 +21,7 @@ function renderOrder() {
       (item) => `
       <tr>
         <td>${escapeHtml(item.product_name)}</td>
-        <td class="num">${item.quantity}</td>
+        <td class="num">${escapeHtml(formatQty(item.quantity, item.unit))}</td>
         <td class="num">${formatPrice(item.unit_price)} / ${escapeHtml(item.unit)}</td>
         <td class="num">${formatPrice(item.line_total)}</td>
       </tr>`

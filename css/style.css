@@ -608,7 +608,7 @@ body.is-checking main{ visibility: hidden; }
   transition: background-color .15s ease, color .15s ease;
 }
 .stepper button:hover{ background: var(--btn); color: var(--on-btn); }
-.stepper-qty{ min-width: 1.6em; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+.stepper-qty{ min-width: 1.6em; white-space: nowrap; padding-inline: 0.2em; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
 .product-placeholder{
   width: 56px; height: 56px; border-radius: 50%;
   background: color-mix(in srgb, var(--red) 12%, var(--surface));

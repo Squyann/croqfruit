@@ -17,14 +17,33 @@ function showPreview(url) {
 // Attention : `form.name` désignerait l'attribut name du <form>, pas le champ « name ».
 const nameInput = form.elements.name;
 
+const UNIT_HELP = {
+  kg: 'Le client choisit sa quantité par 0,5 kg.',
+  barquette: 'Le client choisit un nombre de barquettes.',
+  'pièce': 'Le client choisit un nombre de pièces.',
+};
+
+// Libellés qui dépendent du type de vente ; le poids d'une unité n'a de sens que hors kilo.
+function refreshUnitFields() {
+  const unit = form.unit.value;
+  document.querySelector('[data-price-label]').textContent = SALE_UNITS[unit]?.priceLabel ?? 'Prix';
+  document.querySelector('[data-unit-help]').textContent = UNIT_HELP[unit] ?? '';
+  document.querySelector('[data-weight-field]').hidden = unit === 'kg' || !SALE_UNITS[unit];
+  document.querySelector('[data-weight-unit]').textContent = unit;
+}
+form.unit.addEventListener('change', refreshUnitFields);
+refreshUnitFields();
+
 function fillForm(p) {
   nameInput.value = p.name;
   form.description.value = p.description ?? '';
   form.price.value = p.price;
-  form.unit.value = p.unit;
+  // Un ancien produit peut avoir une autre unité ou pas de catégorie : le champ reste vide et doit être choisi.
+  form.unit.value = SALE_UNITS[p.unit] ? p.unit : '';
   form.unit_weight_grams.value = p.unit_weight_grams ?? '';
   form.origin.value = p.origin ?? '';
-  form.category.value = p.category ?? '';
+  form.category.value = PRODUCT_CATEGORIES.includes(p.category) ? p.category : '';
+  refreshUnitFields();
   form.in_stock.checked = p.in_stock;
   showPreview(p.image_url);
   removeImageRow.hidden = !p.image_url;
@@ -54,11 +73,12 @@ form.addEventListener('submit', async (event) => {
 
   const file = form.image.files[0];
   const price = Number(form.price.value);
-  if (!nameInput.value.trim() || !form.unit.value.trim() || !(price >= 0)) {
-    setNotice('Renseignez au minimum un nom, un prix et une unité.', true);
+  if (!nameInput.value.trim() || !SALE_UNITS[form.unit.value] || !(price >= 0) || !PRODUCT_CATEGORIES.includes(form.category.value)) {
+    setNotice('Renseignez au minimum un nom, le type de vente, un prix et la catégorie.', true);
     return;
   }
-  const weightRaw = form.unit_weight_grams.value.trim();
+  // Au kilo, le poids d'une unité ne sert pas : on ne le garde pas.
+  const weightRaw = form.unit.value === 'kg' ? '' : form.unit_weight_grams.value.trim();
   const weight = weightRaw === '' ? null : Number(weightRaw);
   if (weight !== null && !(Number.isInteger(weight) && weight >= 1 && weight <= 50000)) {
     setNotice("Le poids d'une unité doit être un nombre entier de grammes (entre 1 et 50 000).", true);
@@ -81,10 +101,10 @@ form.addEventListener('submit', async (event) => {
       name: nameInput.value.trim(),
       description: form.description.value.trim() || null,
       price,
-      unit: form.unit.value.trim(),
+      unit: form.unit.value,
       unit_weight_grams: weight,
       origin: form.origin.value.trim() || null,
-      category: form.category.value.trim() || null,
+      category: form.category.value,
       image_url: imageUrl,
       in_stock: form.in_stock.checked,
     };
@@ -120,13 +140,6 @@ deleteBtn.addEventListener('click', async () => {
 });
 
 adminReady.then(async () => {
-  // Catégories déjà utilisées, proposées à la saisie (aucune liste fixe dans le code).
-  const { data: all } = await supabaseClient.from('products').select('category');
-  const categories = [...new Set((all ?? []).map((p) => p.category).filter(Boolean))].sort();
-  document.getElementById('categories').innerHTML = categories
-    .map((c) => `<option value="${escapeHtml(c)}">`)
-    .join('');
-
   if (!productId) return;
 
   form.hidden = true;

@@ -6,14 +6,15 @@ const contentEl = document.querySelector('[data-cart-content]');
 const emptyEl = document.querySelector('[data-cart-empty]');
 
 function renderLine(item) {
+  const step = escapeHtml(formatQty(qtyStep(item.unit), item.unit));
   const qty = editable
     ? `<div class="stepper line-qty" role="group" aria-label="Quantité de ${escapeHtml(item.name)}">
-         <button type="button" data-action="decrement" aria-label="Retirer un">−</button>
-         <span class="stepper-qty">${item.qty}</span>
-         <button type="button" data-action="increment" aria-label="Ajouter un">+</button>
+         <button type="button" data-action="decrement" aria-label="Retirer ${step}">−</button>
+         <span class="stepper-qty">${escapeHtml(formatQty(item.qty, item.unit))}</span>
+         <button type="button" data-action="increment" aria-label="Ajouter ${step}">+</button>
        </div>`
     : '';
-  const unitLabel = `${formatPrice(item.price)} / ${escapeHtml(item.unit)}${editable ? '' : ` × ${item.qty}`}`;
+  const unitLabel = `${formatPrice(item.price)} / ${escapeHtml(item.unit)}${editable ? '' : ` × ${escapeHtml(formatQty(item.qty, item.unit))}`}`;
 
   return `
     <li class="line" data-product-id="${escapeHtml(item.id)}">
@@ -24,7 +25,7 @@ function renderLine(item) {
         ${editable ? '<button type="button" class="line-remove" data-action="remove">Retirer</button>' : ''}
       </div>
       ${qty}
-      <span class="line-total">${formatPrice(item.qty * item.price)}</span>
+      <span class="line-total">${formatPrice(lineTotal(item.price, item.qty))}</span>
     </li>`;
 }
 
@@ -41,7 +42,7 @@ function renderCartPage() {
   });
   document.querySelectorAll('[data-cart-count]').forEach((el) => {
     const count = Cart.getCount();
-    el.textContent = `${count} article${count > 1 ? 's' : ''}`;
+    el.textContent = `${count} produit${count > 1 ? 's' : ''}`;
   });
 }
 
@@ -52,8 +53,8 @@ linesEl.addEventListener('click', (event) => {
 
   const productId = line.dataset.productId;
   const action = button.dataset.action;
-  if (action === 'increment') Cart.setQty(productId, Cart.getQty(productId) + 1);
-  else if (action === 'decrement') Cart.setQty(productId, Cart.getQty(productId) - 1);
+  if (action === 'increment') Cart.step(productId, 1);
+  else if (action === 'decrement') Cart.step(productId, -1);
   else if (action === 'remove') Cart.remove(productId);
 });
 

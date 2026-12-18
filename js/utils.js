@@ -25,6 +25,25 @@ function pricePerKilo(product) {
   return (product.price * 1000) / product.unit_weight_grams;
 }
 
+// ---------- types de vente et catégories (mêmes valeurs que les contraintes de la table products) ----------
+// Au kilo, le client choisit par 0,5 kg ; à la barquette ou à la pièce, par 1.
+const SALE_UNITS = {
+  kg: { label: 'Au kilo', priceLabel: 'Prix au kilo', step: 0.5 },
+  barquette: { label: 'À la barquette', priceLabel: 'Prix de la barquette', step: 1 },
+  'pièce': { label: 'À la pièce', priceLabel: 'Prix à la pièce', step: 1 },
+};
+const PRODUCT_CATEGORIES = ['Fruits', 'Légumes', 'Épicerie'];
+
+// Pas de quantité (qtyStep), arrondi (roundQty) et montant d'une ligne (lineTotal) : voir js/cart.js.
+
+// 1.5, 'kg' → « 1,5 kg » ; 2, 'barquette' → « 2 barquettes » ; 1, 'pièce' → « 1 pièce ».
+function formatQty(qty, unit) {
+  const n = Number(qty);
+  const number = n.toLocaleString('fr-FR', { maximumFractionDigits: 1 });
+  if (unit === 'kg') return `${number} kg`;
+  return `${number} ${unit}${n >= 2 ? 's' : ''}`;
+}
+
 function formatDate(isoDate) {
   return new Date(isoDate).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
 }

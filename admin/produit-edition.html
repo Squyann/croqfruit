@@ -8,9 +8,9 @@
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<link rel="stylesheet" href="../css/style.css?v=20261218b">
-<link rel="stylesheet" href="../css/dashboard.css?v=20261218b">
-<script src="../js/layout.js?v=20261218b"></script>
+<link rel="stylesheet" href="../css/style.css?v=20261218c">
+<link rel="stylesheet" href="../css/dashboard.css?v=20261218c">
+<script src="../js/layout.js?v=20261218c"></script>
 </head>
 <body class="is-checking">
 
@@ -37,34 +37,37 @@
         <input type="text" name="name" required maxlength="120">
       </label>
       <div class="field-row">
-        <label class="field">Prix (€, TTC)
+        <label class="field">Vente
+          <select name="unit" required>
+            <option value="kg">Au kilo</option>
+            <option value="barquette">À la barquette</option>
+            <option value="pièce">À la pièce</option>
+          </select>
+          <small data-unit-help></small>
+        </label>
+        <label class="field"><span><span data-price-label>Prix au kilo</span> (€, TTC)</span>
           <input type="number" name="price" min="0" step="0.01" required>
         </label>
-        <label class="field">Unité de vente
-          <input type="text" name="unit" list="units" value="kg" required maxlength="30">
-          <datalist id="units">
-            <option value="kg">
-            <option value="pièce">
-            <option value="botte">
-            <option value="barquette">
-          </datalist>
-        </label>
       </div>
-      <label class="field">Poids d'une unité, en grammes <small>(facultatif)</small>
+      <label class="field" data-weight-field hidden><span>Poids d'une <span data-weight-unit>barquette</span>, en grammes <small>(facultatif)</small></span>
         <input type="number" name="unit_weight_grams" min="1" max="50000" step="1">
-        <small>Pour un produit vendu à la botte, à la pièce, à la barquette… : la boutique affiche alors aussi le prix au kilo. Inutile si l'unité est le kilo.</small>
+        <small>La boutique affiche alors aussi le prix au kilo.</small>
       </label>
-      <label class="field">Provenance <small>(facultatif)</small>
+      <label class="field"><span>Provenance <small>(facultatif)</small></span>
         <input type="text" name="origin" maxlength="80" placeholder="Pays, région ou producteur">
         <small>S'affiche sur la carte du produit, dans la boutique.</small>
       </label>
-      <label class="field">Description <small>(facultatif)</small>
+      <label class="field"><span>Description <small>(facultatif)</small></span>
         <textarea name="description" maxlength="600"></textarea>
         <small>S'affiche dans une petite bulle « i » sur la carte du produit.</small>
       </label>
-      <label class="field">Catégorie <small>(sert aux filtres de la boutique)</small>
-        <input type="text" name="category" list="categories" placeholder="Fruits, Légumes…" maxlength="60">
-        <datalist id="categories"></datalist>
+      <label class="field"><span>Catégorie <small>(sert aux filtres de la boutique)</small></span>
+        <select name="category" required>
+          <option value="">Choisir…</option>
+          <option value="Fruits">Fruits</option>
+          <option value="Légumes">Légumes</option>
+          <option value="Épicerie">Épicerie</option>
+        </select>
       </label>
 
       <div class="field">
@@ -93,11 +96,11 @@
   </div>
 </main>
 
-<script src="../js/vendor/supabase.js?v=20261218b"></script>
-<script src="../js/supabase-client.js?v=20261218b"></script>
-<script src="../js/utils.js?v=20261218b"></script>
-<script src="../js/auth.js?v=20261218b"></script>
-<script src="../js/admin.js?v=20261218b"></script>
-<script src="../js/admin-produit-edition.js?v=20261218b"></script>
+<script src="../js/vendor/supabase.js?v=20261218c"></script>
+<script src="../js/supabase-client.js?v=20261218c"></script>
+<script src="../js/utils.js?v=20261218c"></script>
+<script src="../js/auth.js?v=20261218c"></script>
+<script src="../js/admin.js?v=20261218c"></script>
+<script src="../js/admin-produit-edition.js?v=20261218c"></script>
 </body>
 </html>
