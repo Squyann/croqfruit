@@ -111,8 +111,11 @@ function pageForRedirect(prefix = '') {
 
 // Lien "Se connecter" / "Mon compte" de l'en-tête.
 function renderAuthLinks(user) {
+  const text = user ? 'Mon compte' : 'Se connecter';
   document.querySelectorAll('[data-auth-link]').forEach((el) => {
-    el.textContent = user ? 'Mon compte' : 'Se connecter';
+    // En-tête : le texte est dans [data-auth-label] (masqué sur mobile, où seule l'icône reste).
+    (el.querySelector('[data-auth-label]') ?? el).textContent = text;
+    el.setAttribute('aria-label', text);
     el.setAttribute('href', `${ROOT}${user ? 'compte.html' : 'connexion.html'}`);
   });
 }

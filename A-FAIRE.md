@@ -2,12 +2,13 @@
 
 Le site est prêt techniquement. Ce qui reste demande vos comptes, un achat ou des informations sur l'entreprise : cela ne peut pas être fait à votre place. Cochez au fur et à mesure.
 
-État au 26 novembre 2026 : aucun produit, aucune zone, aucun créneau en base ; envoi d'emails non configuré ; site en ligne nulle part.
+État au 18 décembre 2026 : aucun produit, aucune zone, aucun créneau en base ; emails de commande en pause (validation par SMS à la place) ; site en ligne nulle part.
 
-## 1. Sécurité (5 minutes)
+## 1. Sécurité et inscription (5 minutes)
 
 - [ ] Supprimer la clé secrète `sb_secret_…` qui a circulé dans une conversation : Supabase > *Project Settings* > *API Keys*. Rien sur le site ne s'en sert.
 - [ ] Changer le mot de passe du compte administrateur : sur le site, *Mon compte* > *Mes informations*.
+- [x] **Indispensable pour que les clients puissent s'inscrire** (fait le 18 décembre 2026) : Supabase > *Authentication* > *Sign In / Providers* > *Email* : désactiver **Confirm email**, puis enregistrer. Sans service d'envoi d'emails, Supabase n'envoie l'email de confirmation qu'à l'équipe du projet : un client ne pourrait jamais confirmer son adresse ni se connecter. Contrepartie : une personne pourrait créer un compte avec l'adresse de quelqu'un d'autre ; la validation de chaque commande par SMS limite ce risque.
 
 ## 2. Remplir la boutique (administration du site)
 
@@ -17,29 +18,26 @@ Tant qu'il n'y a ni zone ni créneau, la page de commande affiche « La prise de
 - [ ] *Livraisons* > créneaux : jour, heure de début et de fin, nombre de commandes acceptées.
 - [ ] *Produits* : nom, prix, unité, photo ; si utile, provenance, poids d'une unité (pour le prix au kilo) et description.
 
-## 3. Envoi des emails (Brevo)
+## 3. Validation des commandes par SMS
 
-- [ ] Créer un compte sur Brevo et vérifier une adresse d'expédition (section « Expéditeurs »).
-- [ ] Créer une clé API (« SMTP & API » > « Clés API »). Ne la transmettre à personne, ni dans une conversation, ni dans le code.
-- [ ] Supabase > *Edge Functions* > *Secrets* : ajouter `BREVO_API_KEY` et `EMAIL_FROM` (l'adresse vérifiée).
-- [ ] Vérifier : après une commande de test, sa fiche dans l'administration affiche les deux emails « Envoyé ».
+- [ ] Choisir le téléphone qui enverra les SMS aux clients, et y ouvrir l'administration du site (ajouter la page à l'écran d'accueil pour l'avoir sous la main).
+- [ ] À chaque commande : ouvrir sa fiche, « Envoyer le SMS » (le texte est prêt, modifiable), puis « Marquer comme validée ». Le menu de l'administration affiche le nombre de commandes à valider.
 
-Détails dans le README, section « Emails automatiques ».
+Les emails automatiques sont en pause ; pour les réactiver plus tard, voir le README, section « Emails automatiques ».
 
 ## 4. Mise en ligne
 
 - [ ] Choisir et acheter un nom de domaine.
 - [ ] Choisir un hébergeur de site statique (GitHub Pages, Netlify, Cloudflare Pages…). La mise en ligne elle-même peut ensuite être faite pour vous.
 - [ ] Supabase > *Authentication* > *URL Configuration* : *Site URL* = l'adresse du site ; *Redirect URLs* : `https://<domaine>/reinitialiser-mot-de-passe.html`.
-- [ ] Supabase > *Authentication* > *Emails* > *SMTP Settings* : brancher le SMTP de Brevo, sinon les emails de création de compte et de mot de passe oublié ne partent qu'à l'équipe du projet.
-- [ ] Supabase > *Edge Functions* > *Secrets* : ajouter `SITE_URL` (liens vers la commande dans les emails).
+- [ ] (Facultatif, plus tard) Supabase > *Authentication* > *Emails* > *SMTP Settings* : brancher un service d'envoi d'emails (Brevo, Resend…). Sans lui, « Mot de passe oublié » ne fonctionne que pour l'équipe du projet : un client qui a oublié son mot de passe devra vous contacter.
 - [ ] Une fois en ligne : ajouter la ligne `Sitemap:` dans `robots.txt` et confirmer le HTTPS dans la politique de confidentialité.
 
 ## 5. Avant d'accepter de vraies commandes
 
 - [ ] Passer le projet Supabase en offre payante : l'offre gratuite se met en pause après quelques jours sans activité et n'a pas de sauvegarde automatique (elle n'a pas non plus la protection contre les mots de passe piratés).
 - [ ] Faire relire les pages légales (CGV, mentions légales, politique de confidentialité, cookies) par un professionnel du droit.
-- [ ] Faire un essai complet en conditions réelles : créer un compte client, confirmer l'email, commander, recevoir les deux emails, changer le statut dans l'administration, tester « mot de passe oublié », ajouter une photo de produit.
+- [ ] Faire un essai complet en conditions réelles : créer un compte client, commander, envoyer le SMS de validation depuis la fiche de la commande, marquer la commande comme validée, changer son statut, ajouter une photo de produit.
 
 ## 6. Questionnaire pour le primeur
 
@@ -80,7 +78,7 @@ Ces réponses remplacent les 51 zones surlignées des pages du site. N'indiquer 
 24. Combien de temps garder un compte client inactif (ex. 3 ans après la dernière activité) :
 25. Combien de temps garder les messages du formulaire de contact (ex. 1 an après le dernier échange) :
 26. Combien de temps garder les journaux techniques (ex. 12 mois) :
-27. Brevo : lieu de traitement des données et contrat de sous-traitance (à vérifier dans le compte Brevo) ; transferts hors Union européenne de Supabase (garanties à vérifier).
+27. Transferts hors Union européenne de Supabase (garanties à vérifier) ; si un service d'envoi d'emails est branché plus tard : son nom, son lieu de traitement des données et son contrat de sous-traitance.
 
 ### Présentation (page « Qui sommes-nous »)
 28. Le primeur : qui il est, son parcours, son magasin ou son stand, depuis quand il exerce :

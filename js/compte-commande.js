@@ -31,7 +31,12 @@ Auth.subscribe(async (user) => {
 
   setText('[data-order-title]', `Commande n° ${formatOrderNumber(order.number)}`);
   setText('[data-order-date]', `Passée le ${formatDate(order.created_at)}`);
-  document.querySelector('[data-order-status]').innerHTML = orderStatusBadge(order.status);
+  document.querySelector('[data-order-status]').innerHTML = orderStatusBadge(order.status, true);
+  if (order.status === 'pending') {
+    const pending = document.querySelector('[data-order-pending]');
+    pending.querySelector('[data-order-phone]').textContent = order.customer_phone;
+    pending.hidden = false;
+  }
 
   document.querySelector('[data-order-items]').innerHTML = order.order_items
     .map(

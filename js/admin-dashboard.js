@@ -32,10 +32,11 @@ function renderRecentOrders({ data, error }) {
 adminReady.then(async () => {
   const count = (table) => supabaseClient.from(table).select('id', { count: 'exact', head: true });
 
-  const [products, customers, toPrepare, upcoming, unread, recent] = await Promise.all([
+  const [toConfirm, products, customers, toPrepare, upcoming, unread, recent] = await Promise.all([
+    count('orders').eq('status', 'pending'),
     count('products').eq('in_stock', true),
     count('profiles').eq('role', 'customer'),
-    count('orders').in('status', ['pending', 'preparing']),
+    count('orders').in('status', ['confirmed', 'preparing']),
     count('orders').gte('delivery_date', toIsoDay(new Date())).not('status', 'in', '(delivered,cancelled)'),
     count('contact_messages').eq('status', 'new'),
     supabaseClient
@@ -44,6 +45,7 @@ adminReady.then(async () => {
       .order('created_at', { ascending: false })
       .limit(5),
   ]);
+  setStat('toConfirm', toConfirm);
   setStat('products', products);
   setStat('customers', customers);
   setStat('toPrepare', toPrepare);

@@ -13,7 +13,7 @@ Auth.subscribe(async (user) => {
   const { data: order, error } = id
     ? await supabaseClient
         .from('orders')
-        .select('number, delivery_date, slot_start, slot_end, address_line1, address_line2, postal_code, city, total')
+        .select('number, customer_phone, delivery_date, slot_start, slot_end, address_line1, address_line2, postal_code, city, total')
         .eq('id', id)
         .maybeSingle()
     : { data: null, error: null };
@@ -26,6 +26,7 @@ Auth.subscribe(async (user) => {
   }
 
   document.querySelector('[data-order-number]').textContent = formatOrderNumber(order.number);
+  document.querySelector('[data-order-phone]').textContent = order.customer_phone;
   document.querySelector('[data-order-delivery]').textContent =
     `${formatDay(order.delivery_date)}, ${formatSlot(order.slot_start, order.slot_end)}`;
   document.querySelector('[data-order-address]').textContent = formatAddress(order);

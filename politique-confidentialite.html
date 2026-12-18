@@ -61,8 +61,8 @@
               <td>Tant que le compte existe, puis <mark class="todo">[ex. 3 ans après la dernière activité]</mark></td>
             </tr>
             <tr>
-              <td>Préparer et livrer vos commandes</td>
-              <td>Nom, téléphone, adresse et instructions de livraison, contenu de la commande, créneau</td>
+              <td>Valider, préparer et livrer vos commandes</td>
+              <td>Nom, téléphone (SMS de validation de la commande, contact le jour de la livraison), adresse et instructions de livraison, contenu de la commande, créneau</td>
               <td>Exécution du contrat</td>
               <td>Durée de la commande, puis archivage selon la ligne suivante</td>
             </tr>
@@ -96,8 +96,9 @@
         <li><strong>Hébergeur du site</strong> : <mark class="todo">[nom]</mark> ;</li>
         <li><strong>Prestataire de paiement</strong> : <mark class="todo">[nom]</mark>, qui traite directement vos données de carte bancaire ;</li>
         <li><strong>Le livreur</strong> : il reçoit votre nom, votre adresse, votre téléphone et vos instructions de livraison ;</li>
-        <li><strong>Service d'envoi d'emails</strong> : Brevo, qui envoie les emails de confirmation de commande (il reçoit votre nom, votre adresse email, votre adresse de livraison et le contenu de la commande) <mark class="todo">[à confirmer : lieu de traitement des données par Brevo et contrat de sous-traitance]</mark>. Les emails de création de compte et de réinitialisation de mot de passe passent par le service que vous aurez configuré dans Supabase : <mark class="todo">[nom, s'il est différent]</mark>.</li>
+        <li><strong>Emails liés au compte</strong> (réinitialisation du mot de passe) : ils sont envoyés par Supabase, ou par le service d'envoi configuré dans Supabase : <mark class="todo">[nom, s'il est différent]</mark>.</li>
       </ul>
+      <p>Le SMS de validation de votre commande vous est envoyé par votre primeur, depuis son téléphone : aucun service d'envoi de SMS n'intervient. Le site n'envoie pas d'email de confirmation de commande.</p>
       <p>Les polices et les bibliothèques du site sont hébergées sur le site lui-même : aucune ressource n'est chargée chez un tiers pour l'afficher. Votre navigateur communique en revanche avec Supabase lorsque vous consultez la boutique, créez un compte ou vous connectez, ce qui lui transmet votre adresse IP.</p>
       <p>Nous ne vendons pas vos données.</p>
 

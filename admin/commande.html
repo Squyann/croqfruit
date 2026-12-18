@@ -40,6 +40,22 @@
 
       <p class="msg" data-notice hidden></p>
 
+      <section class="panel panel-wide panel-accent" id="sms-panel">
+        <h2>Validation par SMS</h2>
+        <p class="msg" data-sms-intro></p>
+        <div class="form">
+          <label class="field">Message
+            <textarea id="sms-message" maxlength="600" rows="4"></textarea>
+            <small>Vous pouvez le modifier avant l'envoi. Sur téléphone, « Envoyer le SMS » ouvre l'application Messages ; sur ordinateur, copiez le message.</small>
+          </label>
+          <div class="form-actions">
+            <a class="btn btn-primary" id="sms-link" href="#">Envoyer le SMS</a>
+            <button type="button" class="btn btn-ghost" id="sms-copy">Copier le message</button>
+            <button type="button" class="btn btn-dark" id="confirm-order">Marquer comme validée</button>
+          </div>
+        </div>
+      </section>
+
       <div class="split">
         <div class="stack" style="gap:1.5rem">
           <div class="table-wrap">
@@ -73,7 +89,8 @@
             <form class="form" id="status-form">
               <label class="field">Statut
                 <select name="status">
-                  <option value="pending">En attente</option>
+                  <option value="pending">À valider</option>
+                  <option value="confirmed">Validée</option>
                   <option value="preparing">En préparation</option>
                   <option value="out_for_delivery">En livraison</option>
                   <option value="delivered">Livrée</option>
@@ -96,7 +113,7 @@
             <dl class="info-list">
               <div class="info-row"><dt>Nom</dt><dd data-order-customer></dd></div>
               <div class="info-row"><dt>Email</dt><dd data-order-email></dd></div>
-              <div class="info-row"><dt>Téléphone</dt><dd data-order-phone></dd></div>
+              <div class="info-row"><dt>Téléphone</dt><dd><a data-order-phone></a></dd></div>
             </dl>
           </section>
 
@@ -107,14 +124,6 @@
               <div class="info-row"><dt>Créneau</dt><dd data-order-slot></dd></div>
               <div class="info-row"><dt>Instructions</dt><dd data-order-instructions></dd></div>
             </dl>
-          </section>
-
-          <section class="panel">
-            <h2>Emails</h2>
-            <ul class="email-list" data-order-emails>
-              <li class="msg">Chargement…</li>
-            </ul>
-            <p class="msg" data-emails-note hidden>Les emails en attente partent dès que l'envoi est configuré (voir le README), puis sont relancés toutes les 5 minutes.</p>
           </section>
         </div>
       </div>

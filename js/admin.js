@@ -42,6 +42,39 @@ const adminReady = new Promise((resolve) => {
   });
 });
 
+// ---------- pastilles du menu : commandes à valider, messages non lus ----------
+// Rafraîchies chaque minute tant que la page est ouverte : sans email d'alerte,
+// c'est ainsi que l'administration voit arriver les nouvelles commandes.
+async function refreshAdminNavCounts() {
+  const count = (table, column, value) =>
+    supabaseClient.from(table).select('id', { count: 'exact', head: true }).eq(column, value);
+  const [orders, messages] = await Promise.all([count('orders', 'status', 'pending'), count('contact_messages', 'status', 'new')]);
+  [['commandes', orders], ['messages', messages]].forEach(([key, result]) => {
+    const link = document.querySelector(`.dash-nav a[data-nav="${key}"]`);
+    if (!link) return;
+    let badge = link.querySelector('.nav-count');
+    const value = result.error ? 0 : result.count ?? 0;
+    if (!value) {
+      badge?.remove();
+      return;
+    }
+    if (!badge) {
+      badge = document.createElement('span');
+      badge.className = 'nav-count';
+      link.append(badge);
+    }
+    badge.textContent = value;
+    badge.setAttribute('aria-label', key === 'commandes' ? `${value} à valider` : `${value} non lu${value > 1 ? 's' : ''}`);
+  });
+}
+
+adminReady.then(() => {
+  refreshAdminNavCounts();
+  setInterval(() => {
+    if (document.visibilityState === 'visible') refreshAdminNavCounts();
+  }, 60_000);
+});
+
 // ---------- photos des produits (bucket Supabase Storage "product-images") ----------
 const IMAGE_BUCKET = 'product-images';
 const IMAGE_TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };

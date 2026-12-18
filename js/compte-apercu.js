@@ -18,7 +18,7 @@ function renderLastOrder(order) {
       <div class="info-row"><dt>Commande</dt><dd>${formatOrderNumber(order.number)}</dd></div>
       <div class="info-row"><dt>Passée le</dt><dd>${formatDate(order.created_at)}</dd></div>
       <div class="info-row"><dt>Livraison</dt><dd>${escapeHtml(formatDay(order.delivery_date))}, ${formatSlot(order.slot_start, order.slot_end)}</dd></div>
-      <div class="info-row"><dt>Statut</dt><dd>${orderStatusBadge(order.status)}</dd></div>
+      <div class="info-row"><dt>Statut</dt><dd>${orderStatusBadge(order.status, true)}</dd></div>
       <div class="info-row"><dt>Total</dt><dd>${formatPrice(order.total)}</dd></div>
     </dl>
     <div class="form-actions" style="margin-top:1rem">

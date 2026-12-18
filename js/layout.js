@@ -31,7 +31,8 @@ function logoMark(variant) {
 const LOGO_WORD = '<span class="logo-word">Croq<b>Fruit</b></span>';
 
 const CART_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 4h2l2.4 12.4a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.6L21 8H6"/><circle cx="10" cy="20" r="1.3" fill="currentColor" stroke="none"/><circle cx="17" cy="20" r="1.3" fill="currentColor" stroke="none"/></svg>`;
-const MENU_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>`;
+const MENU_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg>`;
+const USER_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.3-3.6 4.2-5.4 7.5-5.4s6.2 1.8 7.5 5.4"/></svg>`;
 
 class SiteHeader extends HTMLElement {
   connectedCallback() {
@@ -40,12 +41,14 @@ class SiteHeader extends HTMLElement {
 
     if (isAdmin) {
       this.innerHTML = `
-        <header>
-          <div class="wrap nav">
-            <a class="logo" href="${ROOT}admin/index.html">${logoMark()}${LOGO_WORD}<span class="admin-tag">Administration</span></a>
-            <div class="nav-side">
-              <a class="account-link nav-site-link" href="${ROOT}index.html">Voir le site</a>
-              <button type="button" class="btn btn-ghost btn-sm" data-logout>Se déconnecter</button>
+        <header class="site-head">
+          <div class="wrap">
+            <div class="nav">
+              <a class="logo" href="${ROOT}admin/index.html">${logoMark()}${LOGO_WORD}<span class="admin-tag">Administration</span></a>
+              <div class="nav-side">
+                <a class="account-link nav-site-link" href="${ROOT}index.html">Voir le site</a>
+                <button type="button" class="btn btn-dark btn-sm" data-logout>Se déconnecter</button>
+              </div>
             </div>
           </div>
         </header>`;
@@ -56,27 +59,29 @@ class SiteHeader extends HTMLElement {
       `<li><a href="${ROOT}${href}"${key && key === active ? ' aria-current="page"' : ''}>${label}</a></li>`;
 
     this.innerHTML = `
-      <header>
-        <div class="wrap nav">
-          <a class="logo" href="${ROOT}index.html">${logoMark()}${LOGO_WORD}</a>
-          <nav class="nav-main" id="nav-main" aria-label="Navigation principale">
-            <ul class="nav-links">
-              ${item('boutique.html', 'Boutique', 'boutique')}
-              ${item('livraison.html', 'Livraison', 'livraison')}
-              ${item('index.html#comment', 'Comment ça marche', '')}
-              ${item('a-propos.html', 'Qui sommes-nous', 'a-propos')}
-              ${item('contact.html', 'Contact', 'contact')}
-              <li data-admin-link hidden><a href="${ROOT}admin/index.html">Administration</a></li>
-            </ul>
-          </nav>
-          <div class="nav-side">
-            <a class="account-link" href="${ROOT}admin/index.html" data-admin-link hidden>Administration</a>
-            <a class="account-link" href="${ROOT}connexion.html" data-auth-link>Se connecter</a>
-            <a class="cart-btn" href="${ROOT}panier.html" data-cart-trigger aria-label="Voir le panier">
-              ${CART_ICON}
-              <span class="cart-badge" data-cart-badge hidden>0</span>
-            </a>
-            <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="nav-main" aria-label="Ouvrir le menu">${MENU_ICON}</button>
+      <header class="site-head">
+        <div class="wrap">
+          <div class="nav">
+            <a class="logo" href="${ROOT}index.html">${logoMark()}${LOGO_WORD}</a>
+            <nav class="nav-main" id="nav-main" aria-label="Navigation principale">
+              <ul class="nav-links">
+                ${item('boutique.html', 'Boutique', 'boutique')}
+                ${item('livraison.html', 'Livraison', 'livraison')}
+                ${item('index.html#comment', 'Comment ça marche', '')}
+                ${item('a-propos.html', 'Qui sommes-nous', 'a-propos')}
+                ${item('contact.html', 'Contact', 'contact')}
+                <li data-admin-link hidden><a href="${ROOT}admin/index.html">Administration</a></li>
+              </ul>
+            </nav>
+            <div class="nav-side">
+              <a class="account-link" href="${ROOT}admin/index.html" data-admin-link hidden>Administration</a>
+              <a class="account-link" href="${ROOT}connexion.html" data-auth-link aria-label="Se connecter">${USER_ICON}<span data-auth-label>Se connecter</span></a>
+              <a class="cart-btn" href="${ROOT}panier.html" data-cart-trigger aria-label="Voir le panier">
+                ${CART_ICON}
+                <span class="cart-badge" data-cart-badge hidden>0</span>
+              </a>
+              <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="nav-main" aria-label="Ouvrir le menu">${MENU_ICON}</button>
+            </div>
           </div>
         </div>
       </header>`;
@@ -92,6 +97,10 @@ class SiteHeader extends HTMLElement {
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') setOpen(false);
     });
+    // Un clic en dehors de la pilule referme le menu ; un lien du menu aussi (ancre de la même page).
+    document.addEventListener('click', (event) => {
+      if (!event.target.closest('.nav') || event.target.closest('.nav-links a')) setOpen(false);
+    });
   }
 }
 
@@ -106,7 +115,13 @@ class SiteFooter extends HTMLElement {
     const link = (href, label) => `<a href="${ROOT}${href}">${label}</a>`;
 
     this.innerHTML = `
-      <footer>
+      <footer class="site-foot">
+        <div class="wrap">
+          <div class="foot-cta">
+            <h2>Des fruits et légumes frais, livrés chez vous.</h2>
+            <a class="btn btn-primary btn-lg" href="${ROOT}boutique.html">Voir la boutique <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
         <div class="wrap footer-grid">
           <div>
             <a class="logo" href="${ROOT}index.html">${logoMark()}${LOGO_WORD}</a>
@@ -139,6 +154,7 @@ class SiteFooter extends HTMLElement {
           <span>© ${new Date().getFullYear()} CroqFruit</span>
           <a href="#">Haut de page ↑</a>
         </div>
+        <div class="foot-word" aria-hidden="true">CroqFruit</div>
       </footer>`;
   }
 }
@@ -175,7 +191,7 @@ class DashNav extends HTMLElement {
     if (!set) return;
     const active = this.getAttribute('active') || '';
     const items = set.items
-      .map(([href, label, key]) => `<li><a href="${ROOT}${href}"${key === active ? ' aria-current="page"' : ''}>${label}</a></li>`)
+      .map(([href, label, key]) => `<li><a href="${ROOT}${href}" data-nav="${key}"${key === active ? ' aria-current="page"' : ''}>${label}</a></li>`)
       .join('');
     this.innerHTML = `<nav class="dash-nav" aria-label="${set.label}"><ul>${items}${set.extra}</ul></nav>`;
   }
@@ -184,3 +200,19 @@ class DashNav extends HTMLElement {
 customElements.define('site-header', SiteHeader);
 customElements.define('site-footer', SiteFooter);
 customElements.define('dash-nav', DashNav);
+
+// Apparition en douceur des blocs [data-reveal] (page d'accueil), sauf si l'utilisateur
+// a demandé à réduire les animations. Sans IntersectionObserver, tout reste visible.
+if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  document.documentElement.classList.add('reveal-on');
+  document.addEventListener('DOMContentLoaded', () => {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('is-visible');
+        observer.unobserve(entry.target);
+      });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    document.querySelectorAll('[data-reveal]').forEach((el) => observer.observe(el));
+  });
+}

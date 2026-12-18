@@ -22,73 +22,141 @@
     <div class="wrap hero-grid">
       <div class="hero-copy">
         <span class="eyebrow">Votre primeur, en direct</span>
-        <h1>Le marché,<br>sans la queue.</h1>
+        <h1>Le marché, <span class="hl">sans la queue.</span></h1>
         <p class="lede">CroqFruit, c'est votre primeur : il achète chaque semaine auprès de producteurs et vous livre des fruits et légumes frais, sélectionnés pour leur qualité.</p>
         <div class="hero-ctas">
-          <a class="btn btn-primary" href="boutique.html">Voir la boutique</a>
-          <a class="btn btn-text" href="livraison.html">Infos livraison →</a>
+          <a class="btn btn-primary btn-lg" href="boutique.html">Voir la boutique <span aria-hidden="true">→</span></a>
+          <a class="btn btn-ghost btn-lg" href="livraison.html">Zones et créneaux</a>
         </div>
+        <ul class="hero-points">
+          <li>Acheté aux producteurs</li>
+          <li>Préparé à la main</li>
+          <li>Livré chez vous</li>
+        </ul>
+      </div>
+
+      <div class="hero-art" aria-hidden="true">
+        <div class="art-tile art-apple">
+          <svg viewBox="0 0 200 200">
+            <path d="M100 66C70 46 30 60 30 106c0 46 34 74 58 68 7-2 17-2 24 0 24 6 58-22 58-68 0-46-40-60-70-40Z" fill="#E4572E"/>
+            <ellipse cx="62" cy="100" rx="9" ry="19" transform="rotate(-18 62 100)" fill="#fff" opacity=".35"/>
+            <path d="M100 68c0-14 4-24 10-32" stroke="#6B3F23" stroke-width="6" stroke-linecap="round" fill="none"/>
+            <path d="M108 46c12-18 38-20 48-12-10 14-32 20-48 12Z" fill="#4A7A40"/>
+          </svg>
+        </div>
+        <div class="art-tile art-citrus">
+          <svg viewBox="0 0 200 200">
+            <circle cx="100" cy="100" r="72" fill="#F2B33D"/>
+            <circle cx="100" cy="100" r="63" fill="#FFF3C4"/>
+            <circle cx="100" cy="100" r="57" fill="#FFC93C"/>
+            <path d="M100 100H157M100 100L140 140M100 100V157M100 100L60 140M100 100H43M100 100L60 60M100 100V43M100 100L140 60" stroke="#FFF3C4" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="100" cy="100" r="6" fill="#FFF3C4"/>
+          </svg>
+        </div>
+        <div class="art-tile art-carrot">
+          <svg viewBox="0 0 200 200">
+            <g transform="rotate(-24 100 110)">
+              <path d="M100 72c-10-26-28-36-36-32 5 15 20 28 36 32Z" fill="#4A7A40"/>
+              <path d="M100 72c0-30 8-46 15-46 3 18-5 36-15 46Z" fill="#5E9150"/>
+              <path d="M100 72c12-24 34-32 41-26-8 14-26 24-41 26Z" fill="#4A7A40"/>
+              <path d="M70 74q30-12 60 0l-25 104q-5 10-10 0Z" fill="#F08A24"/>
+              <path d="M82 98h13M105 122h12M88 146h10" stroke="#C9621A" stroke-width="4" stroke-linecap="round"/>
+            </g>
+          </svg>
+        </div>
+        <span class="art-chip art-chip-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Préparé à la main</span>
+        <span class="art-chip art-chip-2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/></svg>Livré chez vous</span>
       </div>
     </div>
   </section>
 
-  <section class="trust">
-    <div class="wrap trust-grid">
-      <div class="trust-item">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.6 2.6L16 9.5"/></svg>
-        <div><h4>Un vrai primeur</h4><p>Votre commande est choisie et préparée à la main, pas par un algorithme.</p></div>
-      </div>
-      <div class="trust-item">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="8" width="18" height="12" rx="1"/><path d="M3 8l9-5 9 5M8 20v-7M16 20v-7"/></svg>
-        <div><h4>Acheté aux producteurs</h4><p>Nos produits sont achetés chaque semaine directement auprès de producteurs.</p></div>
-      </div>
-      <div class="trust-item">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3c0 4-4.5 5.5-4.5 10a4.5 4.5 0 0 0 9 0C16.5 8.5 12 7 12 3Z"/><path d="M12 21v-7"/></svg>
-        <div><h4>Fraîcheur &amp; qualité</h4><p>Une sélection exigeante, pour des produits frais et de très bonne qualité.</p></div>
-      </div>
-      <div class="trust-item">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/></svg>
-        <div><h4>Livré chez vous</h4><p>Vos fruits et légumes livrés directement à votre porte.</p></div>
-      </div>
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track">
+      <span>Acheté aux producteurs</span><span>Préparé à la main</span><span>Fraîcheur &amp; qualité</span><span>Validé par SMS</span><span>Livré chez vous</span>
+      <span>Acheté aux producteurs</span><span>Préparé à la main</span><span>Fraîcheur &amp; qualité</span><span>Validé par SMS</span><span>Livré chez vous</span>
     </div>
-  </section>
+  </div>
 
   <section class="block">
     <div class="wrap">
-      <div class="shop-banner">
+      <div class="section-head" data-reveal>
+        <span class="eyebrow">Pourquoi CroqFruit</span>
+        <h2>Votre primeur, sans vous déplacer</h2>
+      </div>
+      <div class="bento">
+        <article class="bento-card bento-main" data-reveal>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.6 2.6L16 9.5"/></svg>
+          <h3>Un vrai primeur</h3>
+          <p>Votre commande est choisie et préparée à la main, pas par un algorithme.</p>
+        </article>
+        <article class="bento-card bento-leaf" data-reveal>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="8" width="18" height="12" rx="1"/><path d="M3 8l9-5 9 5M8 20v-7M16 20v-7"/></svg>
+          <h3>Acheté aux producteurs</h3>
+          <p>Nos produits sont achetés chaque semaine directement auprès de producteurs.</p>
+        </article>
+        <article class="bento-card bento-sun" data-reveal>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3c0 4-4.5 5.5-4.5 10a4.5 4.5 0 0 0 9 0C16.5 8.5 12 7 12 3Z"/><path d="M12 21v-7"/></svg>
+          <h3>Fraîcheur &amp; qualité</h3>
+          <p>Une sélection exigeante, pour des produits frais et de très bonne qualité.</p>
+        </article>
+        <article class="bento-card bento-dark" data-reveal>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/></svg>
+          <h3>Livré chez vous</h3>
+          <p>Vos fruits et légumes livrés directement à votre porte, sur le créneau de votre choix.</p>
+          <a class="btn-text" href="livraison.html">Zones, créneaux et frais →</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="block home-shop" id="home-products">
+    <div class="wrap">
+      <div class="home-shop-head" data-reveal>
         <div>
           <span class="eyebrow">La boutique</span>
-          <h2>Découvrez ce qui est disponible cette semaine</h2>
+          <h2>En ce moment dans la boutique</h2>
+        </div>
+        <a class="btn btn-ghost" href="boutique.html" data-home-all hidden>Tout voir <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="mini-grid" data-home-products hidden></div>
+      <div class="shop-banner" data-home-banner>
+        <div>
+          <h3>Découvrez ce qui est disponible cette semaine</h3>
           <p>Fruits, légumes et prix à jour : la boutique en ligne reflète exactement ce que votre primeur a en rayon.</p>
         </div>
-        <a class="btn btn-primary" href="boutique.html">Voir la boutique →</a>
+        <a class="btn btn-primary" href="boutique.html">Voir la boutique <span aria-hidden="true">→</span></a>
       </div>
     </div>
   </section>
 
   <section class="block how" id="comment">
     <div class="wrap">
-      <div class="section-head">
+      <div class="section-head" data-reveal>
         <span class="eyebrow">Comment ça marche</span>
-        <h2>De la cagette à votre porte, en trois temps</h2>
+        <h2>De la cagette à votre porte, en quatre temps</h2>
       </div>
-      <div class="steps">
-        <div class="step">
+      <ol class="steps">
+        <li class="step" data-reveal>
           <span class="step-num">01</span>
           <h3>Choisissez vos produits</h3>
-          <p>Sélectionnez les fruits et légumes de la semaine, selon vos envies. Un compte client est nécessaire pour valider votre commande.</p>
-        </div>
-        <div class="step">
+          <p>Composez votre panier parmi les fruits et légumes de la semaine. Un compte client est nécessaire pour valider votre commande.</p>
+        </li>
+        <li class="step" data-reveal>
           <span class="step-num">02</span>
-          <h3>Votre primeur prépare</h3>
-          <p>Chaque commande est préparée à la main, à partir de ses achats de la semaine auprès de producteurs.</p>
-        </div>
-        <div class="step">
+          <h3>Validation par SMS</h3>
+          <p>Votre primeur vérifie votre commande et vous envoie un SMS pour la valider.</p>
+        </li>
+        <li class="step" data-reveal>
           <span class="step-num">03</span>
+          <h3>Préparé à la main</h3>
+          <p>Chaque commande est préparée à la main, à partir de ses achats de la semaine auprès de producteurs.</p>
+        </li>
+        <li class="step" data-reveal>
+          <span class="step-num">04</span>
           <h3>Livré chez vous</h3>
-          <p>Réceptionnée directement à votre domicile, fraîche et prête à cuisiner. <a href="livraison.html">Voir les détails de livraison</a>.</p>
-        </div>
-      </div>
+          <p>Directement à votre domicile, sur le créneau choisi. <a href="livraison.html">Voir les détails de livraison</a>.</p>
+        </li>
+      </ol>
     </div>
   </section>
 
@@ -98,7 +166,9 @@
 
 <script src="js/vendor/supabase.js"></script>
 <script src="js/supabase-client.js"></script>
+<script src="js/utils.js"></script>
 <script src="js/cart.js"></script>
 <script src="js/auth.js"></script>
+<script src="js/home.js"></script>
 </body>
 </html>

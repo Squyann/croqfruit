@@ -31,10 +31,13 @@ function formatDate(isoDate) {
 
 // ---------- commandes et livraisons ----------
 
+// Une nouvelle commande est « pending » : l'administration la valide par SMS (voir admin/commande.html),
+// puis la passe en « confirmed ». `customerLabel` : libellé affiché au client, s'il diffère.
 const ORDER_STATUSES = {
-  pending: { label: 'En attente', badge: 'badge-warn' },
-  preparing: { label: 'En préparation', badge: '' },
-  out_for_delivery: { label: 'En livraison', badge: '' },
+  pending: { label: 'À valider', customerLabel: 'En attente de validation', badge: 'badge-warn' },
+  confirmed: { label: 'Validée', badge: 'badge-info' },
+  preparing: { label: 'En préparation', badge: 'badge-info' },
+  out_for_delivery: { label: 'En livraison', badge: 'badge-info' },
   delivered: { label: 'Livrée', badge: 'badge-ok' },
   cancelled: { label: 'Annulée', badge: '' },
 };
@@ -66,9 +69,20 @@ function formatOrderNumber(number) {
   return `CF-${String(number).padStart(5, '0')}`;
 }
 
-function orderStatusBadge(status) {
-  const known = ORDER_STATUSES[status] ?? { label: status, badge: '' };
-  return `<span class="badge ${known.badge}">${escapeHtml(known.label)}</span>`;
+function orderStatusLabel(status, forCustomer = false) {
+  const known = ORDER_STATUSES[status];
+  if (!known) return status;
+  return (forCustomer && known.customerLabel) || known.label;
+}
+
+function orderStatusBadge(status, forCustomer = false) {
+  const badge = ORDER_STATUSES[status]?.badge ?? '';
+  return `<span class="badge ${badge}">${escapeHtml(orderStatusLabel(status, forCustomer))}</span>`;
+}
+
+// Numéro de téléphone utilisable dans un lien sms: ou tel: (chiffres et « + » uniquement).
+function phoneForLink(phone) {
+  return String(phone ?? '').replace(/[^0-9+]/g, '');
 }
 
 // Date « jour seul » de la base (AAAA-MM-JJ) : on évite new Date('AAAA-MM-JJ'),

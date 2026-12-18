@@ -18,8 +18,7 @@ function renderRow(p) {
       <td><div class="thumb">${renderMedia(p)}</div></td>
       <td><a href="produit-edition.html?id=${encodeURIComponent(p.id)}">${escapeHtml(p.name)}</a></td>
       <td>${escapeHtml(p.category || '—')}</td>
-      <td class="num">${formatPrice(p.price)}</td>
-      <td>${escapeHtml(p.unit)}</td>
+      <td class="num">${formatPrice(p.price)} <small>/ ${escapeHtml(p.unit)}</small></td>
       <td><span class="badge ${p.in_stock ? 'badge-ok' : ''}">${p.in_stock ? 'En vente' : 'Masqué'}</span></td>
       <td>
         <div class="row-actions">
@@ -45,8 +44,8 @@ function renderProducts() {
 
   if (rows.length === 0) {
     body.innerHTML = products.length
-      ? '<tr><td class="empty" colspan="7">Aucun produit ne correspond aux filtres.</td></tr>'
-      : '<tr><td class="empty" colspan="7">Aucun produit pour le moment. <a href="produit-edition.html">Ajouter le premier produit</a></td></tr>';
+      ? '<tr><td class="empty" colspan="6">Aucun produit ne correspond aux filtres.</td></tr>'
+      : '<tr><td class="empty" colspan="6">Aucun produit pour le moment. <a href="produit-edition.html">Ajouter le premier produit</a></td></tr>';
     return;
   }
   body.innerHTML = rows.map(renderRow).join('');
@@ -122,7 +121,7 @@ adminReady.then(async () => {
 
   if (error) {
     console.error('Chargement des produits :', error);
-    body.innerHTML = '<tr><td class="empty" colspan="7">Impossible de charger les produits.</td></tr>';
+    body.innerHTML = '<tr><td class="empty" colspan="6">Impossible de charger les produits.</td></tr>';
     return;
   }
   products = data;

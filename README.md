@@ -1,6 +1,6 @@
 # CroqFruit
 
-Site de livraison de fruits et légumes : un primeur qui achète ses produits auprès de producteurs et les livre chez des particuliers. Site statique (HTML / CSS / JavaScript, aucun outil de build), avec Supabase pour les produits, les comptes, les commandes et les messages, et Brevo pour les emails.
+Site de livraison de fruits et légumes : un primeur qui achète ses produits auprès de producteurs et les livre chez des particuliers. Site statique (HTML / CSS / JavaScript, aucun outil de build), avec Supabase pour les produits, les comptes, les commandes et les messages. Les commandes sont **validées par SMS**, envoyé par le primeur depuis son téléphone : le site n'envoie pas d'email de commande (voir « Validation des commandes par SMS »).
 
 **Avant l'ouverture : voir [A-FAIRE.md](A-FAIRE.md)** (réglages, contenu et informations à fournir, avec un questionnaire pour le primeur).
 
@@ -34,7 +34,7 @@ Un compte devient administrateur quand sa ligne `profiles.role` vaut `admin` (à
 - Produits : ajout, modification, masquage / mise en vente, suppression, photo (JPG, PNG ou WebP, 3 Mo max) envoyée dans le bucket `product-images`. Un produit masqué (`in_stock = false`) n'apparaît pas dans la boutique.
   Chaque produit de la boutique affiche sa photo, son prix, sa provenance (facultative) et une petite bulle « i » avec sa description (facultative, la bulle n'apparaît que s'il y en a une). Pour un produit qui n'est pas vendu au kilo (botte, pièce, barquette…), renseigner le **poids d'une unité en grammes** fait afficher aussi le prix au kilo (« soit 6,00 € / kg »).
 - Clients : liste des comptes inscrits (nom, email, date).
-- Commandes : liste filtrable (recherche, statut, jour de livraison), fiche commande avec changement de statut, suivi du règlement et note interne.
+- Commandes : liste filtrable (recherche, statut, jour de livraison), fiche commande avec validation par SMS, changement de statut, suivi du règlement et note interne. Le menu affiche le nombre de commandes à valider (et de messages non lus), mis à jour chaque minute.
 - Livraisons : tournées à venir, zones desservies et créneaux (voir ci-dessous).
 - Messages : boîte de réception du formulaire de contact (voir ci-dessous).
 
@@ -54,8 +54,18 @@ Le formulaire de `contact.html` enregistre chaque message dans la table `contact
 - **Créneau** : un jour de la semaine, une plage horaire et une capacité (nombre de commandes acceptées ce jour-là sur ce créneau). Une commande annulée libère sa place.
 - **Fenêtre de livraison** : le client choisit un jour entre demain et dans 14 jours (heure de Paris), parmi les créneaux définis. Ces deux bornes sont codées dans `private.delivery_window()` côté base ; il n'y a pas encore d'heure limite de commande.
 - **Création d'une commande** : uniquement par la fonction `place_order` de la base. Le navigateur n'envoie que des identifiants de produits et des quantités ; les prix, les frais, le minimum de commande, la zone et la capacité du créneau sont vérifiés et recalculés par la base, qui conserve une copie des noms et prix au moment de l'achat. Un client ne peut ni choisir son prix ni créer une commande autrement.
-- **Statuts** : En attente → En préparation → En livraison → Livrée (ou Annulée), modifiables par l'admin.
+- **Statuts** : À valider (le client voit « En attente de validation ») → Validée → En préparation → En livraison → Livrée (ou Annulée), modifiables par l'admin.
 - **Paiement** : le site n'encaisse rien pour l'instant. Chaque commande a un état de règlement (à régler / payée / remboursée) que l'admin renseigne à la main. Les modalités de paiement sont à définir avec le primeur (zone surlignée dans `commande.html` et `commande-confirmee.html`).
+
+## Validation des commandes par SMS
+
+Chaque nouvelle commande arrive avec le statut **À valider**. Le site n'envoie ni SMS ni email : c'est l'administration qui prévient le client.
+
+1. Le tableau de bord et le menu de l'administration affichent le nombre de commandes à valider (pastille sur « Commandes », rafraîchie chaque minute tant qu'une page d'administration est ouverte).
+2. La fiche de la commande propose un **SMS prêt à envoyer** (prénom, numéro de commande, total, jour et créneau de livraison), modifiable. Sur téléphone, « Envoyer le SMS » ouvre l'application Messages avec le numéro et le texte remplis ; sur ordinateur, « Copier le message » le copie. Le numéro du client est aussi cliquable pour l'appeler.
+3. Une fois le SMS envoyé, « Marquer comme validée » passe la commande en **Validée**.
+
+Côté client, la page de confirmation et le détail de la commande annoncent le SMS au numéro saisi ; la commande y apparaît « En attente de validation » jusqu'à ce que l'admin la valide. Le téléphone est obligatoire à la commande.
 
 ## Mot de passe oublié
 
@@ -68,9 +78,18 @@ Le client saisit son email dans `mot-de-passe-oublie.html` ; Supabase lui envoie
 
 Il est aussi conseillé de traduire en français le modèle d'email « Reset Password » (*Authentication > Emails > Templates*) et d'y mentionner le nom de la boutique.
 
-## Emails automatiques
+## Emails automatiques (en pause)
 
-À chaque commande, le site envoie deux emails : une **confirmation au client** (livraison, adresse, produits, total) et une **alerte « nouvelle commande »** à chaque compte administrateur. L'envoi passe par **Brevo**. Les emails du formulaire de contact, les suivis de statut et les emails de connexion / mot de passe oublié (qui dépendent de Supabase Auth, voir « Mot de passe oublié ») n'en font pas partie.
+**Désactivés depuis le 18 décembre 2026** : les commandes sont validées par SMS (voir plus haut). Tout est resté en place mais à l'arrêt : le déclencheur `orders_queue_emails` est désactivé et les deux tâches planifiées (`send-pending-emails`, `purge-email-outbox`) sont suspendues, donc aucun email n'est mis en file ni envoyé. Pour les réactiver, configurer Brevo (étapes ci-dessous), puis exécuter dans l'éditeur SQL de Supabase :
+
+```sql
+alter table public.orders enable trigger orders_queue_emails;
+select cron.alter_job(jobid, active := true) from cron.job where jobname in ('send-pending-emails', 'purge-email-outbox');
+```
+
+et remettre le bloc « Emails » sur la fiche commande de l'administration (historique Git, commit `52da6df`).
+
+Description du fonctionnement prévu : à chaque commande, le site envoie deux emails : une **confirmation au client** (livraison, adresse, produits, total) et une **alerte « nouvelle commande »** à chaque compte administrateur. L'envoi passe par **Brevo**. Les emails du formulaire de contact, les suivis de statut et les emails de connexion / mot de passe oublié (qui dépendent de Supabase Auth, voir « Mot de passe oublié ») n'en font pas partie.
 
 **Fonctionnement.** Une commande ne peut jamais échouer à cause d'un email : la base ajoute simplement les deux emails dans une file d'attente (`email_outbox`) puis réveille la fonction Edge `send-emails`, qui les envoie et les marque comme envoyés. Si l'envoi échoue (panne de Brevo, réseau…), il est retenté toutes les 5 minutes, 5 fois au plus ; un email resté en attente plus de 24 h est abandonné. Une clé API ou un expéditeur refusés ne consomment pas de tentative : les emails attendent que le réglage soit corrigé. Les emails de plus de 30 jours sont supprimés chaque nuit. La fiche d'une commande (administration) affiche l'état de ses emails (envoyé, en attente, échec et pourquoi).
 
@@ -96,7 +115,7 @@ La page `compte-informations.html` permet au client de modifier son nom et son t
 
 - **Export** : un fichier JSON généré à la demande par la fonction `export_my_data` de la base, avec le compte (email, date de création), le profil, les adresses enregistrées, les commandes (avec leurs lignes) et les messages envoyés par le formulaire de contact (ceux rattachés au compte et ceux envoyés avec la même adresse email). **Il ne contient pas les notes internes de l'administration** (champ `admin_notes` des commandes) ni le statut de traitement des messages : à confirmer avec votre conseil juridique, car le droit d'accès peut s'étendre aux notes qui concernent le client.
 - **Suppression** : le client doit ressaisir son mot de passe. La fonction `delete_my_account` efface le compte, le profil, les adresses enregistrées et les messages de contact (rattachés au compte ou envoyés avec la même adresse email). **Les commandes passées sont conservées**, sans lien avec un compte, car elles servent de pièces comptables (10 ans, voir la politique de confidentialité) ; elles gardent le nom, l'adresse et le téléphone saisis à l'époque.
-- **Garde-fous** : la suppression est refusée tant qu'une commande est en cours (en attente, en préparation ou en livraison), et pour un compte administrateur (pour ne pas se retrouver sans administrateur).
+- **Garde-fous** : la suppression est refusée tant qu'une commande est en cours (ni livrée ni annulée), et pour un compte administrateur (pour ne pas se retrouver sans administrateur).
 
 ## Structure
 
@@ -116,14 +135,15 @@ js/boutique.js, panier.js, commande.js, commande-confirmee.js, livraison.js, con
   compte.js, compte-apercu.js, compte-commandes.js, compte-commande.js, compte-adresses.js, compte-informations.js   logique par page
 js/admin-dashboard.js, admin-produits.js, admin-produit-edition.js, admin-clients.js,
   admin-commandes.js, admin-commande.js, admin-livraisons.js, admin-messages.js            logique des pages admin
-supabase/functions/send-emails/   fonction Edge d'envoi des emails de commande (voir « Emails automatiques »)
+supabase/functions/send-emails/   fonction Edge d'envoi des emails de commande, en pause (voir « Emails automatiques »)
+js/home.js          accueil : aperçu de quelques produits de la boutique
 favicon.svg, favicon.ico, apple-touch-icon.png   icône du site (onglet du navigateur, écran d'accueil iPhone), tirée du logo
 robots.txt          consignes aux moteurs de recherche (administration, compte et commande exclus)
 ```
 
 ### Ressources externes
 
-Le site ne charge **rien chez un tiers pour s'afficher** : ni polices (celles du système), ni bibliothèque (la bibliothèque Supabase est dans `js/vendor/`). Les seules communications avec l'extérieur sont celles avec Supabase (données et comptes) et, côté serveur, avec Brevo (emails). Garder cette règle simplifie la politique de confidentialité : avant d'ajouter un script, une police ou un outil de statistiques externe, il faudrait mettre à jour la politique de confidentialité et la page cookies.
+Le site ne charge **rien chez un tiers pour s'afficher** : ni polices (celles du système), ni bibliothèque (la bibliothèque Supabase est dans `js/vendor/`). Les seules communications avec l'extérieur sont celles avec Supabase (données et comptes) ; Brevo (emails) n'est plus utilisé tant que les emails sont en pause. Garder cette règle simplifie la politique de confidentialité : avant d'ajouter un script, une police ou un outil de statistiques externe, il faudrait mettre à jour la politique de confidentialité et la page cookies.
 
 ### Moteurs de recherche
 
@@ -131,7 +151,7 @@ Le site ne charge **rien chez un tiers pour s'afficher** : ni polices (celles du
 
 ### Apparence
 
-Le design est volontairement simple : fond crème, cartes blanches, un seul accent (un rouge corail), coins arrondis, bordures fines, beaucoup d'espace. Les emails automatiques reprennent les mêmes couleurs (constante `BRAND` et teintes dans `supabase/functions/send-emails/templates.mjs`, à modifier aussi si vous changez la palette). Il suit automatiquement le mode clair ou sombre de l'appareil. **Pour changer les couleurs, les arrondis ou les ombres, tout se règle dans les variables en haut de `css/style.css`** (bloc `:root`, avec une version pour le mode sombre juste en dessous). Le site utilise la police du système : rien n'est téléchargé chez un tiers pour les polices.
+Style moderne : en-tête flottant en forme de pilule (menu déroulant sous 1100 px de large ; dans l'espace client et l'administration, le menu latéral devient une barre d'onglets au-dessus du contenu à la même largeur), boutons arrondis, grandes cartes aux coins très arrondis, titres serrés et épais, pied de page sombre avec le logo en filigrane. Couleurs : fond crème, corail en accent, vert et jaune d'appoint (illustrations, pastilles de statut). L'accueil a des illustrations dessinées en SVG (aucune image téléchargée), un bandeau défilant, des cartes « bento », un aperçu des produits lus en base et des apparitions en douceur au défilement ; toutes les animations s'arrêtent si l'appareil demande de réduire les animations. Le site suit automatiquement le mode clair ou sombre de l'appareil. Les emails automatiques (en pause) reprennent les couleurs du site (constante `BRAND` dans `supabase/functions/send-emails/templates.mjs`). **Pour changer les couleurs, les arrondis ou les ombres, tout se règle dans les variables en haut de `css/style.css`** (bloc `:root`, avec une version pour le mode sombre juste en dessous). Le site utilise la police du système : rien n'est téléchargé chez un tiers pour les polices.
 
 ### Modifier l'en-tête, le pied de page ou la navigation
 
@@ -151,22 +171,22 @@ Projet : **CroqFruit** (région UE, Irlande). L'URL et la clé publique (`sb_pub
 
 Tables actuelles :
 
-- `products` — `id`, `name`, `description`, `price`, `unit`, `unit_weight_grams` (poids d'une unité, pour le prix au kilo), `origin` (provenance), `category`, `image_url`, `in_stock`. Le public ne lit que les produits `in_stock` ; seul un admin peut créer, modifier, supprimer ou voir les produits masqués. Aucun produit n'est codé en dur dans le site.
+- `products` — `id`, `name`, `description`, `price`, `unit`, `unit_weight_grams` (poids d'une unité, pour le prix au kilo), `origin` (provenance), `category`, `image_url`, `in_stock`. Le public ne lit que les produits `in_stock` ; seul un admin peut créer, modifier, supprimer ou voir les produits masqués. Aucun produit n'est codé en dur dans le site. La base impose les mêmes limites que le formulaire : nom (1 à 120 caractères) et unité (1 à 30) obligatoires, prix positif ou nul, poids d'une unité entre 1 et 50 000 g, catégorie 60 caractères et description 600 au maximum.
 - `profiles` — `id` (réf. `auth.users`), `full_name`, `phone`, `email`, `role` (`customer` par défaut, `admin` à positionner en base), `created_at`. Remplie automatiquement à l'inscription par un déclencheur ; un client ne lit que sa propre ligne, un admin lit toutes les lignes. Un client ne peut modifier que `full_name` et `phone` (droits limités à ces deux colonnes) : ni son rôle, ni son email.
 - `delivery_zones` (nom, codes postaux, frais, seuil de gratuité, minimum) et `delivery_slots` (jour, plage horaire, capacité) — lisibles par tous (la page « Livraison » et le formulaire de commande en ont besoin), modifiables par un admin uniquement.
 - `orders` — commande avec coordonnées et adresse recopiées au moment de l'achat, créneau, montants, statut, règlement, note interne. Un client ne lit que ses commandes, un admin les lit toutes et peut les modifier ; **personne ne peut en insérer directement** : tout passe par `place_order`.
 - `order_items` — lignes d'une commande (nom, unité, prix unitaire et quantité figés à l'achat), visibles avec leur commande.
 - `addresses` — carnet d'adresses d'un client (nom, adresse, instructions pour le livreur, adresse par défaut). Chacun ne voit et ne modifie que les siennes (même pas l'admin : une commande garde sa propre copie de l'adresse). Règles imposées par la base : 10 adresses au maximum, une seule adresse par défaut, la première adresse enregistrée l'est d'office. À la commande, l'adresse par défaut est préremplie et le client peut en choisir une autre ou enregistrer celle qu'il vient de saisir.
 - `contact_messages` — messages du formulaire de contact (nom, email, sujet, message, statut nouveau / lu / traité). **N'importe quel visiteur peut en écrire, seul un admin peut les lire, modifier ou supprimer** ; un visiteur ne peut ni choisir le statut ni écrire au nom d'un autre compte. Un déclencheur limite le volume (voir « Formulaire de contact »).
-- `email_outbox` — file d'attente des emails de commande (type, commande, destinataire, état, dernière erreur). Lisible par les administrateurs seulement ; seuls les déclencheurs de la base et la fonction `send-emails` (rôle service) y écrivent. Un déclencheur sur `orders` la remplit à chaque commande ; deux tâches planifiées (extension `pg_cron`) relancent l'envoi toutes les 5 minutes et purgent les emails de plus de 30 jours. L'extension `pg_net` sert à réveiller la fonction (voir « Emails automatiques »).
+- `email_outbox` — file d'attente des emails de commande (type, commande, destinataire, état, dernière erreur), **inutilisée tant que les emails sont en pause**. Lisible par les administrateurs seulement ; seuls les déclencheurs de la base et la fonction `send-emails` (rôle service) y écrivent. Un déclencheur sur `orders` (désactivé) la remplit à chaque commande ; deux tâches planifiées (extension `pg_cron`, suspendues) relancent l'envoi toutes les 5 minutes et purgent les emails de plus de 30 jours. L'extension `pg_net` sert à réveiller la fonction (voir « Emails automatiques »).
 - Stockage : bucket public `product-images` (lecture publique, écriture réservée aux admins).
 - Fonctions : `private.is_admin()` (règles RLS), `private.create_order()` (enregistre la commande) et `private.delivery_availability()` (places restantes par créneau) vivent dans le schéma `private`, non exposé par l'API ; seules les enveloppes `public.place_order()` et `public.get_delivery_availability()` sont appelables, par les comptes connectés. Il en va de même pour `export_my_data()` et `delete_my_account()` (voir « Mes informations »).
 
 Les comptes eux-mêmes (email, mot de passe haché, sessions) sont gérés par Supabase Authentication.
 
-À prévoir : paiement en ligne, alerte par email des nouveaux messages de contact, suivi de commande par email.
+À prévoir : paiement en ligne ; emails (confirmation de commande, alertes) si on les réactive.
 
 Remarques :
 
 - Un projet Supabase gratuit se met en pause après une période d'inactivité ; il faut alors le réveiller depuis le tableau de bord (ou passer à une offre payante pour un site en production).
-- Les emails de confirmation d'inscription et de réinitialisation de mot de passe sont soumis à une limite d'envoi sur l'offre gratuite, et ne partent qu'à l'équipe du projet tant qu'aucun service d'envoi (SMTP) n'est configuré (voir « Mot de passe oublié »).
+- Les emails de confirmation d'inscription et de réinitialisation de mot de passe sont soumis à une limite d'envoi sur l'offre gratuite, et ne partent qu'à l'équipe du projet tant qu'aucun service d'envoi (SMTP) n'est configuré (voir « Mot de passe oublié »). **Conséquence importante** : tant que l'option *Confirm email* est active dans Supabase (*Authentication > Sign In / Providers > Email*) sans SMTP, un client ne reçoit jamais l'email de confirmation et ne peut donc pas se connecter. Sans emails, il faut désactiver cette option : le compte est alors utilisable dès l'inscription (la page d'inscription gère déjà ce cas).

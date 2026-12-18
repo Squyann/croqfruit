@@ -30,7 +30,7 @@ Auth.subscribe(async (user) => {
         <td>${formatOrderNumber(order.number)}</td>
         <td>${formatDate(order.created_at)}</td>
         <td>${escapeHtml(formatDay(order.delivery_date))}, ${formatSlot(order.slot_start, order.slot_end)}</td>
-        <td>${orderStatusBadge(order.status)}</td>
+        <td>${orderStatusBadge(order.status, true)}</td>
         <td class="num">${formatPrice(order.total)}</td>
         <td><a class="btn btn-ghost btn-sm" href="compte-commande.html?id=${encodeURIComponent(order.id)}">Détail</a></td>
       </tr>`

@@ -64,6 +64,7 @@ async function setStatus(message, status) {
     return false;
   }
   message.status = status;
+  refreshAdminNavCounts();
   renderMessages();
   return true;
 }
@@ -113,6 +114,7 @@ listEl.addEventListener('click', async (event) => {
   messages = messages.filter((m) => m.id !== message.id);
   openIds.delete(message.id);
   renderMessages();
+  refreshAdminNavCounts();
   setNotice('Message supprimé.');
 });
 
