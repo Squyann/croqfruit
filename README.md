@@ -12,6 +12,17 @@ Ouvrir une page dans un navigateur, ou lancer un petit serveur depuis ce dossier
 python -m http.server 5173
 ```
 
+## Mise en ligne (Hostinger)
+
+Le site est hébergé chez Hostinger (adresse provisoire : `whitesmoke-parrot-345031.hostingersite.com`). Pour le mettre à jour, déposer **tous les fichiers** dans `public_html`, y compris `.htaccess` (fichier caché : l'afficher dans le gestionnaire de fichiers si besoin). Les dossiers `supabase/` et `.claude/` et les fichiers `.md` ne sont pas nécessaires en ligne.
+
+**Pourquoi un ancien style peut s'afficher.** Les navigateurs gardent en mémoire les fichiers CSS et JavaScript. Deux protections évitent qu'un visiteur voie une page neuve avec un ancien style :
+
+- chaque page charge ses fichiers avec un numéro de version (`css/style.css?v=20261218`). **Après toute modification d'un fichier CSS ou JS, changer ce numéro dans toutes les pages** (rechercher `?v=20261218` et remplacer par la date du jour, dans tous les fichiers `.html`) : les navigateurs téléchargent alors la nouvelle version ;
+- `.htaccess` demande aux navigateurs de revérifier pages, styles et scripts à chaque visite.
+
+Si l'ancien style apparaît malgré tout : Ctrl + F5 dans le navigateur, et dans hPanel, vider le cache du CDN Hostinger.
+
 ## Pages
 
 | Zone | Pages | État |

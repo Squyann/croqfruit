@@ -1,0 +1,13 @@
+# Réglages pour l'hébergeur (Hostinger, Apache ou LiteSpeed). À déposer à la racine du site (public_html).
+
+# Pages, styles et scripts : le navigateur redemande toujours au serveur s'ils ont changé
+# (réponse « 304 » très légère s'ils sont identiques). Sans cela, Hostinger les fait garder 7 jours
+# et une mise à jour du site n'apparaît pas chez les visiteurs.
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|css|js)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  <FilesMatch "\.(svg|ico|png|jpe?g|webp)$">
+    Header set Cache-Control "public, max-age=604800"
+  </FilesMatch>
+</IfModule>
