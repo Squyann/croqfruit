@@ -17,6 +17,14 @@ const SITE = {
 
 const ROOT = document.documentElement.dataset.root || '';
 
+// Lien « mot de passe oublié » arrivé sur une autre page (Supabase renvoie vers son « Site URL » quand l'adresse
+// demandée n'est pas dans ses Redirect URLs) : on le transmet à la page de réinitialisation, jeton compris.
+// Fait ici, dans le <head>, avant que la bibliothèque Supabase ne lise et n'efface le jeton de l'adresse.
+if (/(^#|&)(type=recovery|error_code=otp_expired)/.test(window.location.hash)
+    && !window.location.pathname.endsWith('/reinitialiser-mot-de-passe.html')) {
+  window.location.replace(`${ROOT}reinitialiser-mot-de-passe.html${window.location.hash}`);
+}
+
 function logoMark(variant) {
   const ring = variant === 'light' ? 'var(--paper)' : 'var(--red)';
   const fruit = variant === 'light' ? 'var(--red-deep)' : 'var(--paper)';

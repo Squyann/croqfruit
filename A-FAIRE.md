@@ -30,7 +30,7 @@ Les emails automatiques sont en pause ; pour les réactiver plus tard, voir le R
 - [ ] Choisir et acheter un nom de domaine.
 - [x] Choisir un hébergeur : Hostinger (adresse provisoire `whitesmoke-parrot-345031.hostingersite.com`). Déposer aussi le fichier `.htaccess` (voir le README, « Mise en ligne »).
 - [ ] Mentions légales et politique de confidentialité : nom, adresse et téléphone de l'hébergeur (Hostinger), à recopier depuis les conditions de Hostinger.
-- [ ] Supabase > *Authentication* > *URL Configuration* : *Site URL* = l'adresse du site ; *Redirect URLs* : `https://<domaine>/reinitialiser-mot-de-passe.html`. Dès maintenant avec l'adresse provisoire Hostinger, puis à refaire avec le nom de domaine définitif.
+- [ ] **Urgent, sinon « mot de passe oublié » renvoie vers `localhost:3000`** : Supabase > *Authentication* > *URL Configuration* : *Site URL* = `https://whitesmoke-parrot-345031.hostingersite.com` ; *Redirect URLs* : ajouter `https://whitesmoke-parrot-345031.hostingersite.com/reinitialiser-mot-de-passe.html`. À refaire avec le nom de domaine définitif.
 - [ ] (Facultatif, plus tard) Supabase > *Authentication* > *Emails* > *SMTP Settings* : brancher un service d'envoi d'emails (Brevo, Resend…). Sans lui, « Mot de passe oublié » ne fonctionne que pour l'équipe du projet : un client qui a oublié son mot de passe devra vous contacter.
 - [ ] Une fois en ligne : ajouter la ligne `Sitemap:` dans `robots.txt` et confirmer le HTTPS dans la politique de confidentialité.
 
