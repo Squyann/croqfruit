@@ -223,7 +223,7 @@ function renderCartDrawer() {
 
 function renderCartRow(item) {
   return `
-    <li class="cart-row" data-product-id="${item.id}">
+    <li class="cart-row" data-product-id="${escapeHtml(item.id)}">
       <div class="cart-row-media">${renderMedia(item)}</div>
       <div class="cart-row-info">
         <span class="cart-row-name">${escapeHtml(item.name)}</span>

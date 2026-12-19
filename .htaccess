@@ -1,13 +1,30 @@
 # Réglages pour l'hébergeur (Hostinger, Apache ou LiteSpeed). À déposer à la racine du site (public_html).
 
-# Pages, styles et scripts : le navigateur redemande toujours au serveur s'ils ont changé
-# (réponse « 304 » très légère s'ils sont identiques). Sans cela, Hostinger les fait garder 7 jours
-# et une mise à jour du site n'apparaît pas chez les visiteurs.
 <IfModule mod_headers.c>
+  # Pages, styles et scripts : le navigateur redemande toujours au serveur s'ils ont changé
+  # (réponse « 304 » très légère s'ils sont identiques). Sans cela, Hostinger les fait garder 7 jours
+  # et une mise à jour du site n'apparaît pas chez les visiteurs.
   <FilesMatch "\.(html|css|js)$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
   <FilesMatch "\.(svg|ico|png|jpe?g|webp)$">
     Header set Cache-Control "public, max-age=604800"
   </FilesMatch>
+
+  # ---------- sécurité (audit du 20/12/2026) ----------
+  # Politique de contenu : seuls les scripts et styles du site lui-même, et les échanges avec Supabase
+  # (données, comptes, photos des produits). Bloque l'exécution de code injecté et l'affichage du site
+  # dans un cadre d'un autre site. Si un jour on ajoute un service externe (statistiques, paiement…),
+  # il faudra l'ajouter ici.
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://fwwukwkouzwqwiivnmgz.supabase.co; connect-src 'self' https://fwwukwkouzwqwiivnmgz.supabase.co wss://fwwukwkouzwqwiivnmgz.supabase.co; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+  # Le site ne s'affiche jamais dans un cadre (protection de l'administration contre les clics piégés).
+  Header always set X-Frame-Options "DENY"
+  # Le navigateur respecte le type annoncé des fichiers.
+  Header always set X-Content-Type-Options "nosniff"
+  # Les autres sites ne voient que le nom de domaine d'où vient le visiteur, jamais l'adresse complète.
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  # Le site n'utilise ni caméra, ni micro, ni position, ni paiement du navigateur.
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+  # Toujours en HTTPS pendant 6 mois une fois le site visité.
+  Header always set Strict-Transport-Security "max-age=15552000"
 </IfModule>

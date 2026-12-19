@@ -42,6 +42,11 @@ const adminReady = new Promise((resolve) => {
   });
 });
 
+// Les barres de filtres sont des <form> (pour l'accessibilité) : Entrée ne doit pas recharger la page.
+document.addEventListener('submit', (event) => {
+  if (event.target.matches('form.toolbar')) event.preventDefault();
+});
+
 // ---------- pastilles du menu : commandes à valider, messages non lus ----------
 // Rafraîchies chaque minute tant que la page est ouverte : sans email d'alerte,
 // c'est ainsi que l'administration voit arriver les nouvelles commandes.

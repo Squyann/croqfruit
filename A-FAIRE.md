@@ -41,6 +41,13 @@ Le site est prêt : il envoie une confirmation au client et une alerte à l'admi
 - [ ] **Urgent, sinon « mot de passe oublié » renvoie vers `localhost:3000`** : Supabase > *Authentication* > *URL Configuration* : *Site URL* = `https://whitesmoke-parrot-345031.hostingersite.com` ; *Redirect URLs* : ajouter `https://whitesmoke-parrot-345031.hostingersite.com/reinitialiser-mot-de-passe.html`. À refaire avec le nom de domaine définitif.
 - [ ] Une fois en ligne : ajouter la ligne `Sitemap:` dans `robots.txt` et confirmer le HTTPS dans la politique de confidentialité.
 
+## 4 bis. Sécurité (audit du 20 décembre 2026)
+
+- [ ] Hostinger (hPanel) > SSL : activer **Forcer HTTPS**.
+- [ ] Supabase > *Authentication* > *Sign In / Providers* > *Email* : **Minimum password length** = 8 (comme sur le site).
+- [ ] Captcha à l'inscription (recommandé, contre les comptes robots) : créer un site sur Cloudflare Turnstile (gratuit), puis Supabase > *Authentication* > *Attack Protection* : activer le captcha avec la clé secrète Turnstile ; donner ensuite la **clé de site** (publique) pour le brancher dans le formulaire d'inscription.
+- [ ] Annuler la commande test CF-00013 dans l'administration (un compte est limité à 3 commandes en cours).
+
 ## 5. Avant d'accepter de vraies commandes
 
 - [ ] Passer le projet Supabase en offre payante : l'offre gratuite se met en pause après quelques jours sans activité et n'a pas de sauvegarde automatique (elle n'a pas non plus la protection contre les mots de passe piratés).

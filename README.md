@@ -18,10 +18,15 @@ Le site est hébergé chez Hostinger (adresse provisoire : `whitesmoke-parrot-34
 
 **Pourquoi un ancien style peut s'afficher.** Les navigateurs gardent en mémoire les fichiers CSS et JavaScript. Deux protections évitent qu'un visiteur voie une page neuve avec un ancien style :
 
-- chaque page charge ses fichiers avec un numéro de version (`css/style.css?v=20261220`). **Après toute modification d'un fichier CSS ou JS, changer ce numéro dans toutes les pages** (rechercher `?v=20261220` et remplacer par la date du jour, dans tous les fichiers `.html`) : les navigateurs téléchargent alors la nouvelle version ;
+- chaque page charge ses fichiers avec un numéro de version (`css/style.css?v=20261220b`). **Après toute modification d'un fichier CSS ou JS, changer ce numéro dans toutes les pages** (rechercher `?v=20261220b` et remplacer par la date du jour, dans tous les fichiers `.html`) : les navigateurs téléchargent alors la nouvelle version ;
 - `.htaccess` demande aux navigateurs de revérifier pages, styles et scripts à chaque visite.
 
 Si l'ancien style apparaît malgré tout : Ctrl + F5 dans le navigateur, et dans hPanel, vider le cache du CDN Hostinger.
+
+**Sécurité (`.htaccess`).** Le fichier envoie aussi des en-têtes de sécurité : une politique de contenu (CSP) qui n'autorise que les scripts et styles du site et les échanges avec Supabase, l'interdiction d'afficher le site dans un cadre (protection de l'administration), le HTTPS obligatoire (HSTS) et quelques protections classiques. Conséquences à connaître :
+- **aucun script ne doit être écrit directement dans une page** (`<script>…</script>` ou `onclick="…"`) : il serait bloqué. Tout le code est dans `js/` ;
+- **ajouter un service externe** (statistiques, paiement en ligne, police Google…) demande de l'ajouter dans la ligne `Content-Security-Policy` de `.htaccess`, sinon il sera bloqué ;
+- dans hPanel, activer **« Forcer HTTPS »** (section SSL) pour que `http://` redirige vers `https://` : le faire depuis Hostinger évite les boucles de redirection.
 
 ## Pages
 
@@ -66,7 +71,7 @@ Le formulaire de `contact.html` enregistre chaque message dans la table `contact
 - **Zone** : un nom, un ou plusieurs codes postaux à 5 chiffres ou départements entiers à 2 chiffres (ex. `78` pour toutes les Yvelines ; un code exact l'emporte sur un département, et un code ne peut appartenir qu'à une zone), des frais de livraison, un seuil optionnel au-delà duquel la livraison est offerte, et un minimum de commande.
 - **Créneau** : un jour de la semaine, une plage horaire et une capacité (nombre de commandes acceptées ce jour-là sur ce créneau). Une commande annulée libère sa place.
 - **Fenêtre de livraison** : le client choisit un jour entre demain et dans 14 jours (heure de Paris), parmi les créneaux définis. Ces deux bornes sont codées dans `private.delivery_window()` côté base ; il n'y a pas encore d'heure limite de commande.
-- **Création d'une commande** : uniquement par la fonction `place_order` de la base. Le navigateur n'envoie que des identifiants de produits et des quantités ; les prix, les frais, le minimum de commande, la zone et la capacité du créneau sont vérifiés et recalculés par la base, qui conserve une copie des noms et prix au moment de l'achat. Elle refuse aussi une quantité qui ne respecte pas le type de vente (par 0,5 kg au kilo, nombre entier à la barquette ou à la pièce, 99 au maximum). Un client ne peut ni choisir son prix ni créer une commande autrement.
+- **Création d'une commande** : uniquement par la fonction `place_order` de la base. Le navigateur n'envoie que des identifiants de produits et des quantités ; les prix, les frais, le minimum de commande, la zone et la capacité du créneau sont vérifiés et recalculés par la base, qui conserve une copie des noms et prix au moment de l'achat. Elle refuse aussi au-delà de **3 commandes en cours** (ni livrées ni annulées) par compte, pour empêcher qu'un robot remplisse les créneaux avec des comptes jetables, et une quantité qui ne respecte pas le type de vente (par 0,5 kg au kilo, nombre entier à la barquette ou à la pièce, 99 au maximum). Un client ne peut ni choisir son prix ni créer une commande autrement.
 - **Statuts** : À valider (le client voit « En attente de validation ») → Validée → En préparation → En livraison → Livrée (ou Annulée), modifiables par l'admin.
 - **Paiement** : uniquement **à la livraison, par carte bancaire ou en espèces** (décision du 20 décembre 2026) ; le site n'encaisse rien et ne collecte aucune donnée de carte. Chaque commande a un état de règlement (à régler / payée / remboursée) que l'admin renseigne à la main après la livraison. Cette information figure sur la page de commande, la confirmation, l'email de confirmation, la FAQ et les CGV (article 6).
 
