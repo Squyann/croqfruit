@@ -74,7 +74,7 @@ Ces réponses remplacent les 51 zones surlignées des pages du site. N'indiquer 
 16. Que se passe-t-il si le client est absent (nouvelle tentative, dépôt, remboursement…) ?
 
 ### Commandes et paiement (page Commande, FAQ, CGV)
-17. Comment le client paie (en ligne, à la livraison, espèces, carte…) ; si paiement en ligne, quel prestataire :
+17. ~~Comment le client paie~~ : **réglé le 20 décembre 2026** — à la livraison, par carte bancaire ou en espèces.
 18. Jusqu'à quand et comment le client peut modifier ou annuler une commande :
 19. Le montant est-il ajusté au poids réellement préparé ?
 20. Produit manquant : remplacement proposé, retrait de la commande ou remboursement ?

@@ -137,6 +137,9 @@ function smsNoticeText(order) {
   return `Prochaine étape : votre primeur vérifie votre commande et vous envoie un SMS au ${oneLine(order.customer_phone)} pour la valider.`;
 }
 
+// Paiement à la livraison uniquement, pour l'instant (voir les CGV, article 6).
+const PAYMENT_NOTICE = 'Règlement à la livraison, par carte bancaire ou en espèces : rien n\'est à payer en ligne.';
+
 function deliveryText(order) {
   const lines = [
     `Livraison : ${formatDay(order.delivery_date)}, de ${formatTime(order.slot_start)} à ${formatTime(order.slot_end)}`,
@@ -160,7 +163,11 @@ export function renderOrderConfirmation(order, { siteUrl } = {}) {
   const html = layout({
     title: 'Merci pour votre commande',
     intro: `Bonjour ${escapeHtml(name)}, votre commande <strong>${escapeHtml(number)}</strong> est bien enregistrée.`,
-    bodyHtml: smsNoticeHtml(order) + deliveryHtml(order) + itemsHtml(order),
+    bodyHtml:
+      smsNoticeHtml(order) +
+      deliveryHtml(order) +
+      itemsHtml(order) +
+      `<p style="margin:16px 0 0;font-size:14px;line-height:1.5;color:${INK_SOFT}">${escapeHtml(PAYMENT_NOTICE)}</p>`,
     linkUrl: link,
     linkLabel: 'Suivre ma commande',
     footer: 'Cet email vous a été envoyé automatiquement suite à votre commande sur CroqFruits.',
@@ -176,6 +183,8 @@ export function renderOrderConfirmation(order, { siteUrl } = {}) {
     '',
     'Votre commande :',
     itemsText(order),
+    '',
+    PAYMENT_NOTICE,
     ...(link ? ['', `Suivre ma commande : ${link}`] : []),
     '',
     'Cet email vous a été envoyé automatiquement suite à votre commande sur CroqFruits.',

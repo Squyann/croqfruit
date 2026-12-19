@@ -76,6 +76,12 @@ await test('confirmation : annonce le SMS de validation au bon numéro', () => {
   assert.match(alert.text, /À valider par SMS/);
 });
 
+await test('confirmation : paiement à la livraison', () => {
+  const { html, text } = renderOrderConfirmation(order);
+  assert.match(text, /Règlement à la livraison, par carte bancaire ou en espèces/);
+  assert.match(html, /Règlement à la livraison, par carte bancaire ou en espèces/);
+});
+
 await test('confirmation : sujet, contenu et totaux', () => {
   const mail = renderOrderConfirmation(order);
   assert.equal(mail.subject, 'Confirmation de votre commande CF-00012');
