@@ -1,4 +1,4 @@
-# À faire avant l'ouverture de CroqFruit
+# À faire avant l'ouverture de CroqFruits
 
 Le site est prêt techniquement. Ce qui reste demande vos comptes, un achat ou des informations sur l'entreprise : cela ne peut pas être fait à votre place. Cochez au fur et à mesure.
 
@@ -14,8 +14,8 @@ Le site est prêt techniquement. Ce qui reste demande vos comptes, un achat ou d
 
 Tant qu'il n'y a ni zone ni créneau, la page de commande affiche « La prise de commande n'est pas encore ouverte ».
 
-- [ ] *Livraisons* > zones : codes postaux livrés, frais, minimum de commande, livraison offerte à partir de… (facultatif).
-- [ ] *Livraisons* > créneaux : jour, heure de début et de fin, nombre de commandes acceptées.
+- [x] *Livraisons* > zones : « Yvelines (78) », tout le département, livraison gratuite, minimum 20 € (créé le 20 décembre 2026, modifiable dans l'administration).
+- [x] *Livraisons* > créneaux : tous les jours de 15h à 19h, 20 commandes par créneau (créés le 20 décembre 2026).
 - [ ] *Produits* : nom, prix, unité, photo ; si utile, provenance, poids d'une unité (pour le prix au kilo) et description.
 
 ## 3. Validation des commandes par SMS
@@ -23,7 +23,15 @@ Tant qu'il n'y a ni zone ni créneau, la page de commande affiche « La prise de
 - [ ] Choisir le téléphone qui enverra les SMS aux clients, et y ouvrir l'administration du site (ajouter la page à l'écran d'accueil pour l'avoir sous la main).
 - [ ] À chaque commande : ouvrir sa fiche, « Envoyer le SMS » (le texte est prêt, modifiable), puis « Marquer comme validée ». Le menu de l'administration affiche le nombre de commandes à valider.
 
-Les emails automatiques sont en pause ; pour les réactiver plus tard, voir le README, section « Emails automatiques ».
+## 3 bis. Emails (Brevo)
+
+Le site est prêt : il envoie une confirmation au client et une alerte à l'administration à chaque commande, et les emails de « mot de passe oublié ». Il manque seulement le compte Brevo et deux réglages dans Supabase. Ne transmettre aucune clé, ni dans une conversation, ni dans le code.
+
+- [ ] Créer un compte sur Brevo (offre gratuite, 300 emails par jour) et **vérifier une adresse d'expédition** (Brevo > *Expéditeurs, domaines et IP dédiées* > *Expéditeurs*), par exemple croqfruits7878@gmail.com.
+- [ ] **Emails de commande** : Brevo > *SMTP & API* > onglet *Clés API* > créer une clé. Puis Supabase > *Edge Functions* > *Secrets* : ajouter `BREVO_API_KEY` (la clé), `EMAIL_FROM` (l'adresse vérifiée), `SITE_URL` = `https://whitesmoke-parrot-345031.hostingersite.com` (liens « Suivre ma commande ») et, si vous voulez, `EMAIL_FROM_NAME` = `CroqFruits`.
+- [ ] **Mot de passe oublié** : Brevo > *SMTP & API* > onglet *SMTP* : noter l'identifiant SMTP et générer une clé SMTP. Puis Supabase > *Authentication* > *Emails* > *SMTP Settings* : activer *Enable custom SMTP* ; *Sender email* = l'adresse vérifiée ; *Sender name* = CroqFruits ; *Host* = `smtp-relay.brevo.com` ; *Port* = `587` ; *Username* = l'identifiant SMTP ; *Password* = la clé SMTP.
+- [ ] Supabase > *Authentication* > *Emails* > *Templates* > *Reset Password* : objet « Réinitialisez votre mot de passe CroqFruits », et coller dans *Source* le contenu de `supabase/templates/reset-password.html`.
+- [ ] Vérifier : passer une commande de test (sa fiche dans l'administration doit afficher les deux emails « Envoyé ») et tester « mot de passe oublié » avec un compte client.
 
 ## 4. Mise en ligne
 
@@ -31,7 +39,6 @@ Les emails automatiques sont en pause ; pour les réactiver plus tard, voir le R
 - [x] Choisir un hébergeur : Hostinger (adresse provisoire `whitesmoke-parrot-345031.hostingersite.com`). Déposer aussi le fichier `.htaccess` (voir le README, « Mise en ligne »).
 - [ ] Mentions légales et politique de confidentialité : nom, adresse et téléphone de l'hébergeur (Hostinger), à recopier depuis les conditions de Hostinger.
 - [ ] **Urgent, sinon « mot de passe oublié » renvoie vers `localhost:3000`** : Supabase > *Authentication* > *URL Configuration* : *Site URL* = `https://whitesmoke-parrot-345031.hostingersite.com` ; *Redirect URLs* : ajouter `https://whitesmoke-parrot-345031.hostingersite.com/reinitialiser-mot-de-passe.html`. À refaire avec le nom de domaine définitif.
-- [ ] (Facultatif, plus tard) Supabase > *Authentication* > *Emails* > *SMTP Settings* : brancher un service d'envoi d'emails (Brevo, Resend…). Sans lui, « Mot de passe oublié » ne fonctionne que pour l'équipe du projet : un client qui a oublié son mot de passe devra vous contacter.
 - [ ] Une fois en ligne : ajouter la ligne `Sitemap:` dans `robots.txt` et confirmer le HTTPS dans la politique de confidentialité.
 
 ## 5. Avant d'accepter de vraies commandes

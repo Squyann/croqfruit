@@ -86,7 +86,7 @@ fields.savedAddress.addEventListener('change', () => {
 // ---------- zone, frais et totaux ----------
 
 function findZone(postalCode) {
-  return zones.find((zone) => zone.postal_codes.includes(postalCode)) ?? null;
+  return findZoneFor(zones, postalCode);
 }
 
 function deliveryFee(zone, subtotal) {

@@ -2,7 +2,7 @@
 // Lancer avec : node supabase/functions/send-emails/test.mjs
 import assert from 'node:assert/strict';
 import { MAX_ATTEMPTS, SendError, processQueue, sendWithBrevo } from './sender.mjs';
-import { escapeHtml, formatDay, formatTime, oneLine, renderOrderAlert, renderOrderConfirmation } from './templates.mjs';
+import { escapeHtml, formatDay, formatQty, formatTime, oneLine, renderOrderAlert, renderOrderConfirmation } from './templates.mjs';
 
 let passed = 0;
 async function test(name, run) {
@@ -57,6 +57,25 @@ const response = (status, body) => ({ ok: status >= 200 && status < 300, status,
 
 console.log('Modèles');
 
+await test('quantités avec leur unité (kilo par 0,5, barquette, pièce)', () => {
+  assert.equal(formatQty(1.5, 'kg'), '1,5 kg');
+  assert.equal(formatQty(1, 'kg'), '1 kg');
+  assert.equal(formatQty(2, 'barquette'), '2 barquettes');
+  assert.equal(formatQty(1, 'pièce'), '1 pièce');
+  const halfKilo = { ...order, order_items: [{ product_name: 'Clémentine', unit: 'kg', unit_price: 6.95, quantity: 1.5, line_total: 10.43 }] };
+  const { html, text } = renderOrderConfirmation(halfKilo);
+  assert.match(text, /Clémentine : 1,5 kg × 6,95\s€ \/ kg = 10,43\s€/);
+  assert.match(html, /1,5 kg × 6,95\s€ \/ kg/);
+});
+
+await test('confirmation : annonce le SMS de validation au bon numéro', () => {
+  const { html, text } = renderOrderConfirmation(order);
+  assert.match(text, /SMS au 06 12 34 56 78 pour la valider/);
+  assert.match(html, /SMS au 06 12 34 56 78 pour la valider/);
+  const alert = renderOrderAlert(order);
+  assert.match(alert.text, /À valider par SMS/);
+});
+
 await test('confirmation : sujet, contenu et totaux', () => {
   const mail = renderOrderConfirmation(order);
   assert.equal(mail.subject, 'Confirmation de votre commande CF-00012');
@@ -81,10 +100,10 @@ await test('livraison offerte et pas de lien sans SITE_URL', () => {
 });
 
 await test('liens ajoutés avec SITE_URL valide, ignorés sinon', () => {
-  const ok = renderOrderConfirmation(order, { siteUrl: 'https://croqfruit.example/' });
-  assert.ok(ok.html.includes(`https://croqfruit.example/compte-commande.html?id=${order.id}`));
-  assert.ok(renderOrderAlert(order, { siteUrl: 'https://croqfruit.example' }).text.includes(`https://croqfruit.example/admin/commande.html?id=${order.id}`));
-  for (const bad of ['javascript:alert(1)', 'croqfruit.example', 'https://a.example/"><script>', '']) {
+  const ok = renderOrderConfirmation(order, { siteUrl: 'https://croqfruits.example/' });
+  assert.ok(ok.html.includes(`https://croqfruits.example/compte-commande.html?id=${order.id}`));
+  assert.ok(renderOrderAlert(order, { siteUrl: 'https://croqfruits.example' }).text.includes(`https://croqfruits.example/admin/commande.html?id=${order.id}`));
+  for (const bad of ['javascript:alert(1)', 'croqfruits.example', 'https://a.example/"><script>', '']) {
     const mail = renderOrderConfirmation(order, { siteUrl: bad });
     assert.ok(!mail.html.includes('compte-commande.html'), `lien accepté pour « ${bad} »`);
   }
@@ -123,14 +142,14 @@ console.log('Brevo');
 await test('requête envoyée à Brevo', async () => {
   let call;
   await sendWithBrevo(
-    { apiKey: 'cle-de-test', from: { email: 'commandes@example.com', name: 'CroqFruit' }, to: { email: 'claire@example.com', name: 'Claire' }, subject: 'Sujet', html: '<p>Bonjour</p>', text: 'Bonjour' },
+    { apiKey: 'cle-de-test', from: { email: 'commandes@example.com', name: 'CroqFruits' }, to: { email: 'claire@example.com', name: 'Claire' }, subject: 'Sujet', html: '<p>Bonjour</p>', text: 'Bonjour' },
     async (url, init) => { call = { url, init }; return response(201, { messageId: 'x' }); }
   );
   assert.equal(call.url, 'https://api.brevo.com/v3/smtp/email');
   assert.equal(call.init.method, 'POST');
   assert.equal(call.init.headers['api-key'], 'cle-de-test');
   assert.deepEqual(JSON.parse(call.init.body), {
-    sender: { name: 'CroqFruit', email: 'commandes@example.com' },
+    sender: { name: 'CroqFruits', email: 'commandes@example.com' },
     to: [{ email: 'claire@example.com', name: 'Claire' }],
     subject: 'Sujet',
     htmlContent: '<p>Bonjour</p>',

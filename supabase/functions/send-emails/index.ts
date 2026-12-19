@@ -7,7 +7,7 @@
 // Réglages (Supabase > Edge Functions > Secrets) :
 //   BREVO_API_KEY    clé API Brevo (jamais dans le code ni dans le dépôt)
 //   EMAIL_FROM       adresse d'expédition, vérifiée dans Brevo
-//   EMAIL_FROM_NAME  nom affiché (facultatif, « CroqFruit » par défaut)
+//   EMAIL_FROM_NAME  nom affiché (facultatif, « CroqFruits » par défaut)
 //   SITE_URL         adresse du site en ligne (facultatif ; ajoute des liens dans les emails)
 // SUPABASE_URL et SUPABASE_SERVICE_ROLE_KEY sont fournis automatiquement par Supabase.
 import { createClient } from 'npm:@supabase/supabase-js@2';
@@ -25,7 +25,7 @@ Deno.serve(async (req: Request) => {
   // Tant que l'envoi n'est pas configuré, on ne touche à rien : les emails restent en attente.
   if (!apiKey || !fromEmail || !fromEmail.includes('@')) return json({ configured: false });
 
-  const from = { email: fromEmail, name: Deno.env.get('EMAIL_FROM_NAME') || 'CroqFruit' };
+  const from = { email: fromEmail, name: Deno.env.get('EMAIL_FROM_NAME') || 'CroqFruits' };
   const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
     auth: { persistSession: false },
   });

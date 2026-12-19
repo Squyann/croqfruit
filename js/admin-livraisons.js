@@ -43,7 +43,7 @@ function renderZones() {
       (z) => `
       <tr data-id="${escapeHtml(z.id)}">
         <td>${escapeHtml(z.name)}</td>
-        <td>${escapeHtml(z.postal_codes.join(', '))}</td>
+        <td>${escapeHtml(describeZoneCodes(z.postal_codes))}</td>
         <td class="num">${formatPrice(z.fee)}${z.free_from !== null ? `<br><small>offerte dès ${formatPrice(z.free_from)}</small>` : ''}</td>
         <td class="num">${z.min_order > 0 ? formatPrice(z.min_order) : '—'}</td>
         <td>
@@ -172,10 +172,10 @@ zoneForm.addEventListener('submit', async (event) => {
   const f = zoneForm.elements;
 
   const codes = [...new Set(f.postalCodes.value.split(/[\s,;]+/).filter(Boolean))];
-  const invalid = codes.filter((code) => !/^\d{5}$/.test(code));
+  const invalid = codes.filter((code) => !/^\d{2}(\d{3})?$/.test(code));
   if (codes.length === 0 || invalid.length > 0) {
     return setNotice(
-      `Codes postaux invalides${invalid.length ? ` : ${invalid.join(', ')}` : ''}. Saisissez des codes à 5 chiffres, séparés par des virgules.`,
+      `Codes postaux invalides${invalid.length ? ` : ${invalid.join(', ')}` : ''}. Saisissez des codes postaux à 5 chiffres ou des départements à 2 chiffres (ex. 78), séparés par des virgules.`,
       true
     );
   }
@@ -183,7 +183,7 @@ zoneForm.addEventListener('submit', async (event) => {
   const clash = zones
     .filter((zone) => zone.id !== editingZoneId)
     .flatMap((zone) => zone.postal_codes.filter((code) => codes.includes(code)).map((code) => ({ code, zone: zone.name })))[0];
-  if (clash) return setNotice(`Le code postal ${clash.code} appartient déjà à la zone « ${clash.zone} ».`, true);
+  if (clash) return setNotice(`${clash.code.length === 2 ? 'Le département' : 'Le code postal'} ${clash.code} appartient déjà à la zone « ${clash.zone} ».`, true);
 
   const button = zoneForm.querySelector('button[type="submit"]');
   button.disabled = true;

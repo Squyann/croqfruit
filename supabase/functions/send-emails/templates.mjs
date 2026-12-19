@@ -32,6 +32,14 @@ export function formatDay(isoDay) {
   });
 }
 
+/** 1.5, 'kg' → '1,5 kg' ; 2, 'barquette' → '2 barquettes' (comme sur le site, js/utils.js). */
+export function formatQty(qty, unit) {
+  const n = Number(qty);
+  const number = n.toLocaleString('fr-FR', { maximumFractionDigits: 1 });
+  if (unit === 'kg') return `${number} kg`;
+  return `${number} ${oneLine(unit)}${n >= 2 ? 's' : ''}`;
+}
+
 /** '09:00:00' → '9h00'. */
 export function formatTime(time) {
   const [hours, minutes] = String(time).split(':');
@@ -52,14 +60,19 @@ function cleanSiteUrl(siteUrl) {
 
 // Mêmes couleurs que le site (voir css/style.css) : corail sur fond crème.
 const BRAND = '#D2441A';
+const INK = '#241812';
+const INK_SOFT = '#6F5D54';
+const LINE = '#EFE3D7';
+const PAPER = '#FFFBF7';
+const PAPER_DEEP = '#F7EEE5';
 
 function itemsHtml(order) {
   const rows = (order.order_items ?? [])
     .map(
       (item) => `
         <tr>
-          <td style="padding:8px 0;border-bottom:1px solid #EDE0D3">${escapeHtml(item.product_name)}<br><span style="color:#75625A;font-size:13px">${escapeHtml(formatEuros(item.unit_price))} / ${escapeHtml(item.unit)} × ${Number(item.quantity)}</span></td>
-          <td style="padding:8px 0;border-bottom:1px solid #EDE0D3;text-align:right;white-space:nowrap">${escapeHtml(formatEuros(item.line_total))}</td>
+          <td style="padding:8px 0;border-bottom:1px solid ${LINE}">${escapeHtml(item.product_name)}<br><span style="color:${INK_SOFT};font-size:13px">${escapeHtml(formatQty(item.quantity, item.unit))} × ${escapeHtml(formatEuros(item.unit_price))} / ${escapeHtml(item.unit)}</span></td>
+          <td style="padding:8px 0;border-bottom:1px solid ${LINE};text-align:right;white-space:nowrap">${escapeHtml(formatEuros(item.line_total))}</td>
         </tr>`
     )
     .join('');
@@ -68,15 +81,15 @@ function itemsHtml(order) {
   return `
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-size:15px">
         ${rows}
-        <tr><td style="padding:8px 0;color:#75625A">Sous-total</td><td style="padding:8px 0;text-align:right">${escapeHtml(formatEuros(order.subtotal))}</td></tr>
-        <tr><td style="padding:8px 0;color:#75625A">Livraison</td><td style="padding:8px 0;text-align:right">${escapeHtml(fee)}</td></tr>
+        <tr><td style="padding:8px 0;color:${INK_SOFT}">Sous-total</td><td style="padding:8px 0;text-align:right">${escapeHtml(formatEuros(order.subtotal))}</td></tr>
+        <tr><td style="padding:8px 0;color:${INK_SOFT}">Livraison</td><td style="padding:8px 0;text-align:right">${escapeHtml(fee)}</td></tr>
         <tr><td style="padding:10px 0;font-weight:bold;font-size:17px">Total</td><td style="padding:10px 0;text-align:right;font-weight:bold;font-size:17px">${escapeHtml(formatEuros(order.total))}</td></tr>
       </table>`;
 }
 
 function itemsText(order) {
   const lines = (order.order_items ?? []).map(
-    (item) => `- ${oneLine(item.product_name)} : ${Number(item.quantity)} × ${formatEuros(item.unit_price)} / ${oneLine(item.unit)} = ${formatEuros(item.line_total)}`
+    (item) => `- ${oneLine(item.product_name)} : ${formatQty(item.quantity, item.unit)} × ${formatEuros(item.unit_price)} / ${oneLine(item.unit)} = ${formatEuros(item.line_total)}`
   );
   const fee = Number(order.delivery_fee) > 0 ? formatEuros(order.delivery_fee) : 'offerte';
   return [...lines, '', `Sous-total : ${formatEuros(order.subtotal)}`, `Livraison : ${fee}`, `Total : ${formatEuros(order.total)}`].join('\n');
@@ -84,20 +97,20 @@ function itemsText(order) {
 
 function layout({ title, intro, bodyHtml, linkUrl, linkLabel, footer }) {
   const button = linkUrl
-    ? `<p style="margin:24px 0 0"><a href="${escapeHtml(linkUrl)}" style="display:inline-block;background:${BRAND};color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:3px;font-weight:bold">${escapeHtml(linkLabel)}</a></p>`
+    ? `<p style="margin:24px 0 0"><a href="${escapeHtml(linkUrl)}" style="display:inline-block;background:${BRAND};color:#ffffff;text-decoration:none;padding:12px 24px;border-radius:999px;font-weight:bold">${escapeHtml(linkLabel)}</a></p>`
     : '';
   return `<!doctype html>
 <html lang="fr">
-<body style="margin:0;padding:24px;background:#FFFBF7;font-family:Arial,Helvetica,sans-serif;color:#2B1D16">
+<body style="margin:0;padding:24px;background:${PAPER};font-family:Arial,Helvetica,sans-serif;color:${INK}">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
-    <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;background:#ffffff;border-top:4px solid ${BRAND}">
+    <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;background:#ffffff;border:1px solid ${LINE};border-radius:16px;overflow:hidden">
       <tr><td style="padding:28px 28px 8px">
-        <div style="font-size:13px;letter-spacing:2px;text-transform:uppercase;color:${BRAND};font-weight:bold">CroqFruit</div>
+        <div style="font-size:20px;font-weight:bold;letter-spacing:-0.5px;color:${INK}">Croq<span style="color:${BRAND}">Fruits</span></div>
         <h1 style="margin:10px 0 0;font-size:24px;line-height:1.25">${escapeHtml(title)}</h1>
         <p style="margin:12px 0 0;font-size:15px;line-height:1.5">${intro}</p>
       </td></tr>
       <tr><td style="padding:8px 28px 28px">${bodyHtml}${button}</td></tr>
-      <tr><td style="padding:16px 28px;background:#F8EFE6;font-size:12px;color:#75625A;line-height:1.5">${escapeHtml(footer)}</td></tr>
+      <tr><td style="padding:16px 28px;background:${PAPER_DEEP};font-size:12px;color:${INK_SOFT};line-height:1.5">${escapeHtml(footer)}</td></tr>
     </table>
   </td></tr></table>
 </body>
@@ -106,12 +119,22 @@ function layout({ title, intro, bodyHtml, linkUrl, linkLabel, footer }) {
 
 function deliveryHtml(order) {
   const notes = order.delivery_notes
-    ? `<br><span style="color:#75625A">Instructions : ${escapeHtml(order.delivery_notes)}</span>`
+    ? `<br><span style="color:${INK_SOFT}">Instructions : ${escapeHtml(order.delivery_notes)}</span>`
     : '';
   return `
       <h2 style="margin:20px 0 6px;font-size:16px">Livraison</h2>
       <p style="margin:0;font-size:15px;line-height:1.5">${escapeHtml(formatDay(order.delivery_date))}, de ${escapeHtml(formatTime(order.slot_start))} à ${escapeHtml(formatTime(order.slot_end))}<br>${escapeHtml(formatAddress(order))}${notes}</p>
       <h2 style="margin:20px 0 6px;font-size:16px">Votre commande</h2>`;
+}
+
+// La commande est validée par SMS par le primeur (voir le README, « Validation des commandes par SMS »).
+function smsNoticeHtml(order) {
+  return `
+      <p style="margin:16px 0 0;padding:12px 14px;background:${PAPER_DEEP};border-radius:12px;font-size:14px;line-height:1.5"><strong style="color:${BRAND}">Prochaine étape :</strong> votre primeur vérifie votre commande et vous envoie un SMS au ${escapeHtml(oneLine(order.customer_phone))} pour la valider.</p>`;
+}
+
+function smsNoticeText(order) {
+  return `Prochaine étape : votre primeur vérifie votre commande et vous envoie un SMS au ${oneLine(order.customer_phone)} pour la valider.`;
 }
 
 function deliveryText(order) {
@@ -137,16 +160,17 @@ export function renderOrderConfirmation(order, { siteUrl } = {}) {
   const html = layout({
     title: 'Merci pour votre commande',
     intro: `Bonjour ${escapeHtml(name)}, votre commande <strong>${escapeHtml(number)}</strong> est bien enregistrée.`,
-    bodyHtml: deliveryHtml(order) + itemsHtml(order),
+    bodyHtml: smsNoticeHtml(order) + deliveryHtml(order) + itemsHtml(order),
     linkUrl: link,
     linkLabel: 'Suivre ma commande',
-    footer: 'Cet email vous a été envoyé automatiquement suite à votre commande sur CroqFruit.',
+    footer: 'Cet email vous a été envoyé automatiquement suite à votre commande sur CroqFruits.',
   });
 
   const text = [
     `Bonjour ${name},`,
     '',
     `Votre commande ${number} est bien enregistrée.`,
+    smsNoticeText(order),
     '',
     deliveryText(order),
     '',
@@ -154,7 +178,7 @@ export function renderOrderConfirmation(order, { siteUrl } = {}) {
     itemsText(order),
     ...(link ? ['', `Suivre ma commande : ${link}`] : []),
     '',
-    'Cet email vous a été envoyé automatiquement suite à votre commande sur CroqFruit.',
+    'Cet email vous a été envoyé automatiquement suite à votre commande sur CroqFruits.',
   ].join('\n');
 
   return { subject: `Confirmation de votre commande ${number}`, html, text };
@@ -178,15 +202,15 @@ export function renderOrderAlert(order, { siteUrl } = {}) {
 
   const html = layout({
     title: `Nouvelle commande ${number}`,
-    intro: `Une commande de <strong>${escapeHtml(formatEuros(order.total))}</strong> vient d'être passée (règlement : ${escapeHtml(payment)}).`,
+    intro: `Une commande de <strong>${escapeHtml(formatEuros(order.total))}</strong> vient d'être passée (règlement : ${escapeHtml(payment)}). Elle est <strong>à valider par SMS</strong> depuis sa fiche.`,
     bodyHtml: customerHtml + deliveryHtml(order) + itemsHtml(order),
     linkUrl: link,
     linkLabel: 'Ouvrir la commande',
-    footer: 'Alerte automatique de CroqFruit, envoyée aux comptes administrateur.',
+    footer: 'Alerte automatique de CroqFruits, envoyée aux comptes administrateur.',
   });
 
   const text = [
-    `Nouvelle commande ${number} : ${formatEuros(order.total)} (règlement : ${payment})`,
+    `Nouvelle commande ${number} : ${formatEuros(order.total)} (règlement : ${payment}). À valider par SMS depuis sa fiche.`,
     '',
     `Client : ${name}`,
     `Email : ${oneLine(order.customer_email)}`,

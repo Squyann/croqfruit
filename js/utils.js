@@ -44,6 +44,23 @@ function formatQty(qty, unit) {
   return `${number} ${unit}${n >= 2 ? 's' : ''}`;
 }
 
+// ---------- zones de livraison ----------
+// Une zone liste des codes postaux (5 chiffres) et/ou des départements entiers (2 chiffres, ex. « 78 »).
+// Comme en base (private.create_order), un code postal exact l'emporte sur un département.
+function findZoneFor(zones, postalCode) {
+  if (!/^\d{5}$/.test(postalCode)) return null;
+  return (
+    zones.find((zone) => zone.postal_codes.includes(postalCode)) ??
+    zones.find((zone) => zone.postal_codes.includes(postalCode.slice(0, 2))) ??
+    null
+  );
+}
+
+// ['78'] → « tout le 78 » ; ['75001', '75002'] → « 75001, 75002 ».
+function describeZoneCodes(codes) {
+  return codes.map((code) => (code.length === 2 ? `tout le ${code}` : code)).join(', ');
+}
+
 function formatDate(isoDate) {
   return new Date(isoDate).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
 }

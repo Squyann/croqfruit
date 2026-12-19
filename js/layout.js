@@ -36,7 +36,7 @@ function logoMark(variant) {
   </svg>`;
 }
 
-const LOGO_WORD = '<span class="logo-word">Croq<b>Fruit</b></span>';
+const LOGO_WORD = '<span class="logo-word">Croq<b>Fruits</b></span>';
 
 const CART_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 4h2l2.4 12.4a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.6L21 8H6"/><circle cx="10" cy="20" r="1.3" fill="currentColor" stroke="none"/><circle cx="17" cy="20" r="1.3" fill="currentColor" stroke="none"/></svg>`;
 const MENU_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg>`;
@@ -159,10 +159,10 @@ class SiteFooter extends HTMLElement {
           </div>
         </div>
         <div class="wrap footer-bottom">
-          <span>© ${new Date().getFullYear()} CroqFruit</span>
+          <span>© ${new Date().getFullYear()} CroqFruits</span>
           <a href="#">Haut de page ↑</a>
         </div>
-        <div class="foot-word" aria-hidden="true">CroqFruit</div>
+        <div class="foot-word" aria-hidden="true">CroqFruits</div>
       </footer>`;
   }
 }

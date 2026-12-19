@@ -154,7 +154,7 @@ adminReady.then(async () => {
   }
 
   existing = data;
-  document.title = `Modifier ${data.name} — Administration CroqFruit`;
+  document.title = `Modifier ${data.name} — Administration CroqFruits`;
   document.querySelector('[data-page-title]').textContent = 'Modifier le produit';
   document.querySelector('[data-page-crumb]').textContent = data.name;
   deleteBtn.hidden = false;

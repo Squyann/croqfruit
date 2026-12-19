@@ -97,7 +97,7 @@ exportBtn.addEventListener('click', async () => {
   const url = URL.createObjectURL(file);
   const link = document.createElement('a');
   link.href = url;
-  link.download = `croqfruit-mes-donnees-${toIsoDay(new Date())}.json`;
+  link.download = `croqfruits-mes-donnees-${toIsoDay(new Date())}.json`;
   document.body.append(link);
   link.click();
   link.remove();

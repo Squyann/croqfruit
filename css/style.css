@@ -1,5 +1,5 @@
 /* =========================================================
-   CroqFruit — styles communs à toutes les pages
+   CroqFruits — styles communs à toutes les pages
    Style « moderne » : en-tête flottant en forme de pilule, boutons arrondis,
    grandes cartes douces, titres serrés, pied de page sombre.
    Couleurs : corail sur crème (modifiables dans :root ci-dessous).
@@ -704,7 +704,7 @@ body.is-checking main{ visibility: hidden; }
 /* Grand logo en filigrane tout en bas */
 .foot-word{
   font-family: var(--font-display); font-weight: 800;
-  font-size: clamp(4rem, 19vw, 15.5rem); line-height: 0.78; letter-spacing: -0.06em;
+  font-size: clamp(3.6rem, 17vw, 14rem); line-height: 0.78; letter-spacing: -0.06em;
   text-align: center; white-space: nowrap;
   color: color-mix(in srgb, var(--night-ink) 7%, transparent);
   margin-bottom: -0.08em;

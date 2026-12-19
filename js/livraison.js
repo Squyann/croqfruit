@@ -17,7 +17,7 @@ function describeFee(zone) {
 
 function renderInfo(slots) {
   if (zones.length > 0) {
-    setInfo('zones', zones.map((z) => `<strong>${escapeHtml(z.name)}</strong> : ${escapeHtml(z.postal_codes.join(', '))}`).join('<br>'));
+    setInfo('zones', zones.map((z) => `<strong>${escapeHtml(z.name)}</strong> : ${escapeHtml(describeZoneCodes(z.postal_codes))}`).join('<br>'));
     setInfo('fees', zones.map((z) => `${escapeHtml(z.name)} : ${describeFee(z)}`).join('<br>'));
     const withMinimum = zones.filter((z) => z.min_order > 0);
     setInfo(
@@ -42,7 +42,7 @@ function renderInfo(slots) {
 postalForm.addEventListener('submit', (event) => {
   event.preventDefault();
   const postalCode = postalForm.elements.postalCode.value.trim();
-  const zone = zones.find((z) => z.postal_codes.includes(postalCode));
+  const zone = findZoneFor(zones, postalCode);
 
   let message;
   let tone = '';
