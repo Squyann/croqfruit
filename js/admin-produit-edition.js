@@ -78,6 +78,12 @@ form.addEventListener('submit', async (event) => {
     setNotice('Renseignez au minimum un nom, le type de vente, un prix et la catégorie.', true);
     return;
   }
+  // Fruits et légumes frais : le pays d'origine doit être indiqué au client.
+  if (['Fruits', 'Légumes'].includes(form.category.value) && !form.origin.value.trim()) {
+    setNotice("Indiquez la provenance (au moins le pays d'origine) : elle est obligatoire pour les fruits et légumes.", true);
+    form.origin.focus();
+    return;
+  }
   // Au kilo, le poids d'une unité ne sert pas : on ne le garde pas.
   const weightRaw = form.unit.value === 'kg' ? '' : form.unit_weight_grams.value.trim();
   const weight = weightRaw === '' ? null : Number(weightRaw);

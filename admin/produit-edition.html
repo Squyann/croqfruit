@@ -9,9 +9,9 @@
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="preload" href="../fonts/dm-sans-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../fonts/fredoka-wght.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../css/style.css?v=20261221b">
-<link rel="stylesheet" href="../css/dashboard.css?v=20261221b">
-<script src="../js/layout.js?v=20261221b"></script>
+<link rel="stylesheet" href="../css/style.css?v=20261221c">
+<link rel="stylesheet" href="../css/dashboard.css?v=20261221c">
+<script src="../js/layout.js?v=20261221c"></script>
 </head>
 <body class="is-checking">
 
@@ -55,9 +55,9 @@
         <input type="number" name="unit_weight_grams" min="1" max="50000" step="1">
         <small>La boutique affiche alors aussi le prix au kilo.</small>
       </label>
-      <label class="field"><span>Provenance <small>(facultatif)</small></span>
-        <input type="text" name="origin" maxlength="80" placeholder="Pays, région ou producteur">
-        <small>S'affiche sur la carte du produit, dans la boutique.</small>
+      <label class="field"><span>Provenance <small data-origin-hint>(obligatoire pour les fruits et légumes)</small></span>
+        <input type="text" name="origin" maxlength="80" placeholder="Pays d'origine, ex. France, Espagne (région en plus si vous voulez)">
+        <small>Le pays d'origine est obligatoire pour les fruits et légumes frais. S'affiche sur la carte du produit, dans la boutique.</small>
       </label>
       <label class="field"><span>Description <small>(facultatif)</small></span>
         <textarea name="description" maxlength="600"></textarea>
@@ -99,11 +99,11 @@
   </div>
 </main>
 
-<script src="../js/vendor/supabase.js?v=20261221b"></script>
-<script src="../js/supabase-client.js?v=20261221b"></script>
-<script src="../js/utils.js?v=20261221b"></script>
-<script src="../js/auth.js?v=20261221b"></script>
-<script src="../js/admin.js?v=20261221b"></script>
-<script src="../js/admin-produit-edition.js?v=20261221b"></script>
+<script src="../js/vendor/supabase.js?v=20261221c"></script>
+<script src="../js/supabase-client.js?v=20261221c"></script>
+<script src="../js/utils.js?v=20261221c"></script>
+<script src="../js/auth.js?v=20261221c"></script>
+<script src="../js/admin.js?v=20261221c"></script>
+<script src="../js/admin-produit-edition.js?v=20261221c"></script>
 </body>
 </html>

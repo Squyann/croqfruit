@@ -9,18 +9,21 @@
   min-height: clamp(380px, 29vw, 470px);
   background: var(--forest-deep);
   color: #fff;
+  /* marge gauche = celle du contenu de la page (aligné sur le logo) ; le panneau fait toujours
+     assez large pour le texte, et la photo commence sous sa courbe */
+  --gutter: max(clamp(1rem, 4vw, 2.5rem), calc((100vw - 1320px) / 2 + 2.5rem));
+  --panel-w: max(min(56vw, 900px), calc(var(--gutter) + 41rem));
 }
-.hero-photo{ position: absolute; inset: 0 0 0 38%; z-index: -1; }
+.hero-photo{ position: absolute; inset: 0 0 0 calc(var(--panel-w) - 15rem); z-index: -1; }
 .hero-photo img{ width: 100%; height: 100%; object-fit: cover; object-position: 30% 50%; }
 .hero-panel{
   position: relative;
-  width: min(56%, 820px);
+  width: var(--panel-w);
   background: var(--forest-deep);
   display: flex; align-items: center;
-  padding: clamp(2.5rem, 5vw, 3.5rem) clamp(2rem, 4vw, 4rem) clamp(3.5rem, 6vw, 4.5rem) max(clamp(1rem, 4vw, 2.5rem), calc((100vw - 1320px) / 2 + 2.5rem));
+  padding: clamp(2.5rem, 5vw, 3.5rem) clamp(2rem, 4vw, 4rem) clamp(3.5rem, 6vw, 4.5rem) var(--gutter);
   /* bord droit arrondi, qui empiète sur la photo */
   border-radius: 0 50% 50% 0 / 0 100% 100% 0;
-  margin-right: -6%;
 }
 .hero-copy{ position: relative; max-width: 36rem; }
 .hero .eyebrow{ color: #fff; letter-spacing: 0.3em; font-weight: 600; }

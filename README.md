@@ -18,7 +18,7 @@ Le site est hébergé chez Hostinger (adresse provisoire : `whitesmoke-parrot-34
 
 **Pourquoi un ancien style peut s'afficher.** Les navigateurs gardent en mémoire les fichiers CSS et JavaScript. Deux protections évitent qu'un visiteur voie une page neuve avec un ancien style :
 
-- chaque page charge ses fichiers avec un numéro de version (`css/style.css?v=20261221b`). **Après toute modification d'un fichier CSS ou JS, changer ce numéro dans toutes les pages** (rechercher `?v=20261221b` et remplacer par la date du jour, dans tous les fichiers `.html`) : les navigateurs téléchargent alors la nouvelle version ;
+- chaque page charge ses fichiers avec un numéro de version (`css/style.css?v=20261221c`). **Après toute modification d'un fichier CSS ou JS, changer ce numéro dans toutes les pages** (rechercher `?v=20261221c` et remplacer par la date du jour, dans tous les fichiers `.html`) : les navigateurs téléchargent alors la nouvelle version ;
 - `.htaccess` demande aux navigateurs de revérifier pages, styles et scripts à chaque visite.
 
 Si l'ancien style apparaît malgré tout : Ctrl + F5 dans le navigateur, et dans hPanel, vider le cache du CDN Hostinger.
