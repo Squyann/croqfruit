@@ -9,9 +9,9 @@
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="preload" href="../fonts/dm-sans-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../fonts/fredoka-wght.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../css/style.css?v=20261221c">
-<link rel="stylesheet" href="../css/dashboard.css?v=20261221c">
-<script src="../js/layout.js?v=20261221c"></script>
+<link rel="stylesheet" href="../css/style.css?v=20261222a">
+<link rel="stylesheet" href="../css/dashboard.css?v=20261222a">
+<script src="../js/layout.js?v=20261222a"></script>
 </head>
 <body class="is-checking">
 
@@ -83,9 +83,44 @@
         </label>
       </div>
 
+      <fieldset class="promo-box">
+        <legend>Promotion</legend>
+        <label class="field">Type de promotion
+          <select name="promo_type">
+            <option value="">Aucune promotion</option>
+            <option value="percent">Réduction en pourcentage (ex. -20 %)</option>
+            <option value="buy_get">X achetés = Y offerts (ex. 3 achetés + 1 offert)</option>
+            <option value="bundle">Prix du lot (ex. 3 pour 5 €)</option>
+            <option value="percent_from">Réduction dès X achetés (ex. -20 % dès 3)</option>
+          </select>
+        </label>
+        <div class="field-row" data-promo-fields hidden>
+          <label class="field" data-promo-show="buy_get bundle percent_from"><span data-promo-qty-label>Quantité</span>
+            <input type="number" name="promo_qty" min="1" max="99" step="1" inputmode="numeric">
+          </label>
+          <label class="field" data-promo-show="buy_get"><span>Quantité offerte <span data-promo-unit></span></span>
+            <input type="number" name="promo_free_qty" min="1" max="98" step="1" inputmode="numeric">
+          </label>
+          <label class="field" data-promo-show="bundle"><span>Prix du lot (€, TTC)</span>
+            <input type="number" name="promo_bundle_price" min="0.01" step="0.01">
+          </label>
+          <label class="field" data-promo-show="percent percent_from"><span>Réduction (%)</span>
+            <input type="number" name="promo_percent" min="1" max="90" step="1" inputmode="numeric">
+          </label>
+          <label class="field" data-promo-show="percent buy_get bundle percent_from"><span>Dernier jour <small>(facultatif)</small></span>
+            <input type="date" name="promo_ends_on">
+          </label>
+        </div>
+        <p class="promo-preview" data-promo-preview hidden></p>
+      </fieldset>
+
       <label class="check">
         <input type="checkbox" name="in_stock" checked>
         <span>Visible et disponible dans la boutique</span>
+      </label>
+      <label class="check">
+        <input type="checkbox" name="featured">
+        <span>Mettre en avant sur la page d'accueil <small data-featured-help>(5 produits et 3 paniers au plus)</small></span>
       </label>
 
       <p class="msg" data-notice hidden></p>
@@ -99,11 +134,11 @@
   </div>
 </main>
 
-<script src="../js/vendor/supabase.js?v=20261221c"></script>
-<script src="../js/supabase-client.js?v=20261221c"></script>
-<script src="../js/utils.js?v=20261221c"></script>
-<script src="../js/auth.js?v=20261221c"></script>
-<script src="../js/admin.js?v=20261221c"></script>
-<script src="../js/admin-produit-edition.js?v=20261221c"></script>
+<script src="../js/vendor/supabase.js?v=20261222a"></script>
+<script src="../js/supabase-client.js?v=20261222a"></script>
+<script src="../js/utils.js?v=20261222a"></script>
+<script src="../js/auth.js?v=20261222a"></script>
+<script src="../js/admin.js?v=20261222a"></script>
+<script src="../js/admin-produit-edition.js?v=20261222a"></script>
 </body>
 </html>

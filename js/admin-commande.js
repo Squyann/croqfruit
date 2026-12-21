@@ -20,7 +20,7 @@ function renderOrder() {
     .map(
       (item) => `
       <tr>
-        <td>${escapeHtml(item.product_name)}</td>
+        <td>${escapeHtml(item.product_name)}${Number(item.discount) > 0 ? `<br><small class="line-promo">Promo ${escapeHtml(item.promo_label || '')} : −${formatPrice(item.discount)}</small>` : ''}</td>
         <td class="num">${escapeHtml(formatQty(item.quantity, item.unit))}</td>
         <td class="num">${formatPrice(item.unit_price)} / ${escapeHtml(item.unit)}</td>
         <td class="num">${formatPrice(item.line_total)}</td>
@@ -28,6 +28,9 @@ function renderOrder() {
     )
     .join('');
   setText('[data-order-subtotal]', formatPrice(order.subtotal));
+  const discountRow = document.querySelector('[data-order-discount-row]');
+  discountRow.hidden = !(Number(order.discount_total) > 0);
+  discountRow.querySelector('[data-order-discount]').textContent = `−${formatPrice(order.discount_total)}`;
   setText('[data-order-fee]', order.delivery_fee > 0 ? formatPrice(order.delivery_fee) : 'Offerte');
   setText('[data-order-total]', formatPrice(order.total));
 

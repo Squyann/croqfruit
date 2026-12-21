@@ -21,6 +21,34 @@ function lineTotal(price, qty) {
   return Math.round(tenthsOfCents / 10) / 100;
 }
 
+// Copie des champs de promotion d'un produit (voir PROMO_FIELDS, js/utils.js).
+function promoFieldsOf(product) {
+  return Object.fromEntries(PROMO_FIELDS.map((field) => [field, product[field] ?? null]));
+}
+
+// Montant d'une ligne du panier, promo déduite.
+function itemTotal(item) {
+  return Math.round((lineTotal(item.price, item.qty) - promoDiscount(item, item.qty)) * 100) / 100;
+}
+
+// Montant d'une ligne pour l'affichage : barré et remplacé par le montant remisé s'il y a une promo.
+function itemTotalHtml(item) {
+  const full = lineTotal(item.price, item.qty);
+  const total = itemTotal(item);
+  return total < full
+    ? `<s class="price-old"><span class="sr-only">Au lieu de </span>${formatPrice(full)}</s> ${formatPrice(total)}`
+    : formatPrice(full);
+}
+
+// Ligne « Promo 3 achetés + 1 offert : −2,00 € » sous le nom du produit, et ce qu'il manque pour en profiter.
+function itemPromoHtml(item) {
+  if (!promoActive(item)) return '';
+  const discount = promoDiscount(item, item.qty);
+  const hint = promoHint(item, item.qty);
+  return `<span class="line-promo">Promo ${escapeHtml(promoLabel(item))}${discount > 0 ? ` : −${formatPrice(discount)}` : ''}</span>`
+    + (hint ? `<span class="line-promo-hint">${escapeHtml(hint)}</span>` : '');
+}
+
 let cartItems = loadCart();
 const cartListeners = [];
 
@@ -66,6 +94,7 @@ const Cart = {
         price: product.price,
         unit: product.unit,
         image_url: product.image_url || '',
+        ...promoFieldsOf(product),
         qty: rounded,
       });
     }
@@ -102,7 +131,7 @@ const Cart = {
 
     const { data, error } = await supabaseClient
       .from('products')
-      .select('id, name, price, unit, image_url')
+      .select(`id, name, price, unit, image_url, ${PROMO_FIELDS.join(', ')}`)
       .in('id', cartItems.map((item) => item.id));
     if (error) return result; // hors ligne ou panier ancien : on laisse le panier tel quel
 
@@ -114,15 +143,18 @@ const Cart = {
     });
     cartItems.forEach((item) => {
       const product = fresh.get(item.id);
-      if (Number(product.price) !== Number(item.price) || product.unit !== item.unit) result.repriced.push(product.name);
+      const before = { total: itemTotal(item), unit: item.unit };
       Object.assign(item, {
         name: product.name,
         price: product.price,
         unit: product.unit,
         image_url: product.image_url || '',
+        ...promoFieldsOf(product),
         // Unité changée (ex. kg → pièce) : la quantité est ramenée au pas de la nouvelle unité.
         qty: Math.max(roundQty(item.qty, product.unit), qtyStep(product.unit)),
       });
+      // Prix ou promo changés (ex. promo terminée) : le client est prévenu.
+      if (before.unit !== item.unit || itemTotal(item) !== before.total) result.repriced.push(product.name);
     });
     saveCart();
     return result;
@@ -131,8 +163,29 @@ const Cart = {
   getCount() {
     return cartItems.length;
   },
+  // Met à jour prix et promos des produits du panier avec une liste de produits fraîchement chargée
+  // (boutique, accueil), sans requête de plus.
+  refreshFrom(products) {
+    const fresh = new Map(products.map((product) => [product.id, product]));
+    let changed = false;
+    cartItems.forEach((item) => {
+      const product = fresh.get(item.id);
+      if (!product || product.unit !== item.unit) return;
+      const update = { price: product.price, ...promoFieldsOf(product) };
+      if (Object.keys(update).some((key) => update[key] !== item[key])) {
+        Object.assign(item, update);
+        changed = true;
+      }
+    });
+    if (changed) saveCart();
+  },
+  // Total des remises des promos en cours.
+  getDiscount() {
+    return Math.round(cartItems.reduce((sum, item) => sum + promoDiscount(item, item.qty), 0) * 100) / 100;
+  },
+  // Sous-total, promos déduites (comme orders.subtotal en base).
   getSubtotal() {
-    return Math.round(cartItems.reduce((sum, item) => sum + lineTotal(item.price, item.qty), 0) * 100) / 100;
+    return Math.round(cartItems.reduce((sum, item) => sum + itemTotal(item), 0) * 100) / 100;
   },
   subscribe(listen) {
     cartListeners.push(listen);

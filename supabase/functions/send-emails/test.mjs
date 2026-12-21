@@ -68,6 +68,21 @@ await test('quantités avec leur unité (kilo par 0,5, barquette, pièce)', () =
   assert.match(html, /1,5 kg × 6,95\s€ \/ kg/);
 });
 
+await test('promotions : libellé et remise sur la ligne, ligne « Dont promotions »', () => {
+  const promo = {
+    ...order,
+    subtotal: 6,
+    discount_total: 2,
+    order_items: [{ product_name: 'Avocat', unit: 'pièce', unit_price: 2, quantity: 4, discount: 2, promo_label: '3 achetés + 1 offert', line_total: 6 }],
+  };
+  const { html, text } = renderOrderConfirmation(promo);
+  assert.match(text, /Avocat : 4 pièces × 2,00\s€ \/ pièce, promo 3 achetés \+ 1 offert −2,00\s€ = 6,00\s€/);
+  assert.match(text, /Dont promotions : −2,00\s€/);
+  assert.match(html, /Promo 3 achetés \+ 1 offert : −2,00\s€/);
+  assert.match(html, /Dont promotions/);
+  assert.doesNotMatch(renderOrderConfirmation(order).text, /promotions/);
+});
+
 await test('confirmation : annonce le SMS de validation au bon numéro', () => {
   const { html, text } = renderOrderConfirmation(order);
   assert.match(text, /SMS au 06 12 34 56 78 pour la valider/);

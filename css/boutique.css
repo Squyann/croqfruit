@@ -162,4 +162,10 @@ body.cart-open .cart-drawer{ transform: translateX(0); }
   .product-price{ font-size: 1.3rem; }
   .product-buy .stepper{ flex-basis: 100%; }
   .product-buy .btn{ flex-basis: 100%; }
+  /* Quantité longue (« 12 barquettes ») ou prix barré : rien ne dépasse de la carte */
+  .product-buy .stepper{ min-width: 0; }
+  .product-buy .stepper-qty{ font-size: 0.85rem; white-space: normal; line-height: 1.1; min-width: 0; }
+  .product-price{ white-space: normal; }
+  .product-unit{ white-space: nowrap; }
+  .promo-badge{ font-size: 0.7rem; padding: 0.25rem 0.5rem; top: 0.4rem; right: 0.4rem; }
 }

@@ -181,6 +181,98 @@ function saleUnitText(unit) {
   return unit ? `Vendu par ${unit}` : '';
 }
 
+// ---------- promotions ----------
+// Mêmes règles qu'en base (private.promo_discount et private.promo_label) : la base recalcule
+// toujours la remise au moment de la commande, ces fonctions ne servent qu'à l'affichage.
+const PROMO_TYPES = {
+  percent: 'Réduction en pourcentage (ex. -20 %)',
+  buy_get: 'X achetés = Y offerts (ex. 3 achetés + 1 offert)',
+  bundle: 'Prix du lot (ex. 3 pour 5 €)',
+  percent_from: 'Réduction dès X achetés (ex. -20 % dès 3)',
+};
+const PROMO_FIELDS = ['promo_type', 'promo_percent', 'promo_qty', 'promo_free_qty', 'promo_bundle_price', 'promo_ends_on'];
+
+// Promo en cours : un type connu, et pas de date de fin ou une date de fin pas encore passée.
+function promoActive(product) {
+  if (!product || !PROMO_TYPES[product.promo_type]) return false;
+  return !product.promo_ends_on || product.promo_ends_on >= toIsoDay(new Date());
+}
+
+// « -20 % », « 3 achetés + 1 offert », « 3 pour 5,00 € », « -20 % dès 3 » (« kg » ajouté pour le kilo).
+function promoLabel(product) {
+  const kg = product.unit === 'kg' ? ' kg' : '';
+  const x = Number(product.promo_qty);
+  const y = Number(product.promo_free_qty);
+  switch (product.promo_type) {
+    case 'percent': return `-${product.promo_percent} %`;
+    case 'percent_from': return `-${product.promo_percent} % dès ${x}${kg}`;
+    case 'buy_get': return `${x}${kg} acheté${x > 1 ? 's' : ''} + ${y}${kg} offert${y > 1 ? 's' : ''}`;
+    case 'bundle': return `${x}${kg} pour ${formatPrice(product.promo_bundle_price)}`;
+    default: return '';
+  }
+}
+
+// Remise (en euros) sur une ligne de ce produit pour cette quantité ; 0 sans promo en cours.
+// Calcul en centimes pour arriver exactement au même montant que la base.
+function promoDiscount(product, qty) {
+  if (!promoActive(product)) return 0;
+  const priceCents = Math.round(Number(product.price) * 100);
+  const tenths = Math.round(Number(qty) * 10);
+  const baseCents = Math.round((priceCents * tenths) / 10);
+  const x = Number(product.promo_qty);
+  const y = Number(product.promo_free_qty);
+  const percent = Number(product.promo_percent);
+  let cents = 0;
+  if (product.promo_type === 'percent') cents = Math.round((baseCents * percent) / 100);
+  else if (product.promo_type === 'percent_from') cents = tenths >= x * 10 ? Math.round((baseCents * percent) / 100) : 0;
+  else if (product.promo_type === 'buy_get') cents = priceCents * Math.floor(tenths / ((x + y) * 10)) * y;
+  else if (product.promo_type === 'bundle') {
+    cents = Math.floor(tenths / (x * 10)) * (priceCents * x - Math.round(Number(product.promo_bundle_price) * 100));
+  }
+  return Math.min(Math.max(cents, 0), baseCents) / 100;
+}
+
+// Ce qu'il manque dans le panier pour profiter (encore) de la promo, ou '' s'il ne manque rien.
+function promoHint(product, qty) {
+  if (!promoActive(product) || product.promo_type === 'percent') return '';
+  const tenths = Math.round(Number(qty) * 10);
+  const x = Number(product.promo_qty) * 10;
+  let missing = 0;
+  if (product.promo_type === 'percent_from') missing = Math.max(x - tenths, 0);
+  else if (product.promo_type === 'bundle') missing = tenths % x === 0 ? 0 : x - (tenths % x);
+  else if (product.promo_type === 'buy_get') {
+    const group = x + Number(product.promo_free_qty) * 10;
+    const rest = tenths % group;
+    missing = rest >= x ? group - rest : 0;
+  }
+  return missing > 0 ? `Ajoutez ${formatQty(missing / 10, product.unit)} pour profiter de la promo.` : '';
+}
+
+// Prix unitaire après une réduction en pourcentage (prix barré sur les cartes), sinon null.
+function promoUnitPrice(product) {
+  if (!promoActive(product) || product.promo_type !== 'percent') return null;
+  return Math.round(Number(product.price) * (100 - Number(product.promo_percent))) / 100;
+}
+
+// « jusqu'au 31 décembre » si la promo a une date de fin.
+function promoUntil(product) {
+  if (!promoActive(product) || !product.promo_ends_on) return '';
+  return `jusqu'au ${parseDay(product.promo_ends_on).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}`;
+}
+
+// Pastille jaune posée sur la photo du produit.
+function promoBadge(product) {
+  return promoActive(product) ? `<span class="promo-badge"><span class="sr-only">Promotion : </span>${escapeHtml(promoLabel(product))}</span>` : '';
+}
+
+// Prix d'un produit, barré et remplacé par le prix remisé pour une réduction en pourcentage.
+function priceWithPromo(product) {
+  const reduced = promoUnitPrice(product);
+  return reduced === null
+    ? formatPrice(product.price)
+    : `<s class="price-old"><span class="sr-only">Au lieu de </span>${formatPrice(product.price)}</s> ${formatPrice(reduced)}`;
+}
+
 function renderMedia(product, sizeClass) {
   if (product.image_url) {
     return `<img src="${escapeHtml(product.image_url)}" alt="" loading="lazy">`;

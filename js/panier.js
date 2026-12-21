@@ -22,10 +22,11 @@ function renderLine(item) {
       <div class="line-info">
         <span class="line-name">${escapeHtml(item.name)}</span>
         <span class="line-unit">${unitLabel}</span>
+        ${itemPromoHtml(item)}
         ${editable ? '<button type="button" class="line-remove" data-action="remove">Retirer</button>' : ''}
       </div>
       ${qty}
-      <span class="line-total">${formatPrice(lineTotal(item.price, item.qty))}</span>
+      <span class="line-total">${itemTotalHtml(item)}</span>
     </li>`;
 }
 
@@ -39,6 +40,11 @@ function renderCartPage() {
 
   document.querySelectorAll('[data-cart-subtotal]').forEach((el) => {
     el.textContent = formatPrice(Cart.getSubtotal());
+  });
+  const discount = Cart.getDiscount();
+  document.querySelectorAll('[data-cart-discount-row]').forEach((row) => {
+    row.hidden = discount <= 0;
+    row.querySelector('[data-cart-discount]').textContent = `−${formatPrice(discount)}`;
   });
   document.querySelectorAll('[data-cart-count]').forEach((el) => {
     const count = Cart.getCount();
@@ -59,3 +65,6 @@ linesEl.addEventListener('click', (event) => {
 });
 
 Cart.subscribe(renderCartPage);
+
+// Page panier : prix et promos remis à jour depuis la boutique (la page commande le fait elle-même).
+if (editable) Cart.syncWithCatalog();

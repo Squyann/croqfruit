@@ -66,12 +66,27 @@ const LINE = '#EFE3D7';
 const PAPER = '#FFFBF7';
 const PAPER_DEEP = '#F7EEE5';
 
+// Promo appliquée sur une ligne (colonnes discount et promo_label de order_items).
+function hasDiscount(item) {
+  return Number(item.discount) > 0;
+}
+function promoHtml(item) {
+  return hasDiscount(item)
+    ? `<br><span style="color:${INK_SOFT};font-size:13px">Promo ${escapeHtml(oneLine(item.promo_label ?? ''))} : −${escapeHtml(formatEuros(item.discount))}</span>`
+    : '';
+}
+function discountRowHtml(order) {
+  return Number(order.discount_total) > 0
+    ? `<tr><td style="padding:8px 0;color:${INK_SOFT}">Dont promotions</td><td style="padding:8px 0;text-align:right">−${escapeHtml(formatEuros(order.discount_total))}</td></tr>`
+    : '';
+}
+
 function itemsHtml(order) {
   const rows = (order.order_items ?? [])
     .map(
       (item) => `
         <tr>
-          <td style="padding:8px 0;border-bottom:1px solid ${LINE}">${escapeHtml(item.product_name)}<br><span style="color:${INK_SOFT};font-size:13px">${escapeHtml(formatQty(item.quantity, item.unit))} × ${escapeHtml(formatEuros(item.unit_price))} / ${escapeHtml(item.unit)}</span></td>
+          <td style="padding:8px 0;border-bottom:1px solid ${LINE}">${escapeHtml(item.product_name)}<br><span style="color:${INK_SOFT};font-size:13px">${escapeHtml(formatQty(item.quantity, item.unit))} × ${escapeHtml(formatEuros(item.unit_price))} / ${escapeHtml(item.unit)}</span>${promoHtml(item)}</td>
           <td style="padding:8px 0;border-bottom:1px solid ${LINE};text-align:right;white-space:nowrap">${escapeHtml(formatEuros(item.line_total))}</td>
         </tr>`
     )
@@ -82,6 +97,7 @@ function itemsHtml(order) {
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-size:15px">
         ${rows}
         <tr><td style="padding:8px 0;color:${INK_SOFT}">Sous-total</td><td style="padding:8px 0;text-align:right">${escapeHtml(formatEuros(order.subtotal))}</td></tr>
+        ${discountRowHtml(order)}
         <tr><td style="padding:8px 0;color:${INK_SOFT}">Livraison</td><td style="padding:8px 0;text-align:right">${escapeHtml(fee)}</td></tr>
         <tr><td style="padding:10px 0;font-weight:bold;font-size:17px">Total</td><td style="padding:10px 0;text-align:right;font-weight:bold;font-size:17px">${escapeHtml(formatEuros(order.total))}</td></tr>
       </table>`;
@@ -89,10 +105,13 @@ function itemsHtml(order) {
 
 function itemsText(order) {
   const lines = (order.order_items ?? []).map(
-    (item) => `- ${oneLine(item.product_name)} : ${formatQty(item.quantity, item.unit)} × ${formatEuros(item.unit_price)} / ${oneLine(item.unit)} = ${formatEuros(item.line_total)}`
+    (item) => `- ${oneLine(item.product_name)} : ${formatQty(item.quantity, item.unit)} × ${formatEuros(item.unit_price)} / ${oneLine(item.unit)}`
+      + (hasDiscount(item) ? `, promo ${oneLine(item.promo_label ?? '')} −${formatEuros(item.discount)}` : '')
+      + ` = ${formatEuros(item.line_total)}`
   );
   const fee = Number(order.delivery_fee) > 0 ? formatEuros(order.delivery_fee) : 'offerte';
-  return [...lines, '', `Sous-total : ${formatEuros(order.subtotal)}`, `Livraison : ${fee}`, `Total : ${formatEuros(order.total)}`].join('\n');
+  const saving = Number(order.discount_total) > 0 ? [`Dont promotions : −${formatEuros(order.discount_total)}`] : [];
+  return [...lines, '', `Sous-total : ${formatEuros(order.subtotal)}`, ...saving, `Livraison : ${fee}`, `Total : ${formatEuros(order.total)}`].join('\n');
 }
 
 function layout({ title, intro, bodyHtml, linkUrl, linkLabel, footer }) {

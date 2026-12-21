@@ -807,3 +807,30 @@ body.is-checking main{ visibility: hidden; }
   .reveal-on [data-reveal]{ opacity: 0; transform: translateY(22px); transition: opacity .8s var(--ease-out), transform .8s var(--ease-out); }
   .reveal-on [data-reveal].is-visible{ opacity: 1; transform: none; }
 }
+
+/* ---------- Promotions ---------- */
+.product-media, .tile-media, .basket-media{ position: relative; }
+.promo-badge{
+  position: absolute; top: 0.6rem; right: 0.6rem; z-index: 1;
+  max-width: calc(100% - 1.2rem);
+  padding: 0.3rem 0.65rem; border-radius: 999px;
+  background: var(--yellow); color: var(--yellow-ink);
+  font-family: var(--font); font-size: 0.78rem; font-weight: 700; line-height: 1.15; text-align: center;
+  box-shadow: 0 2px 8px rgba(28, 42, 28, 0.15);
+}
+.price-old{ font-size: 0.68em; font-weight: 500; color: var(--ink-soft); margin-right: 0.15em; text-decoration-thickness: 1.5px; }
+.promo-until, .price-big .promo-until{ display: block; margin-top: 0.2rem; font-family: var(--font); font-size: 0.75rem; font-weight: 600; color: var(--orange); }
+.line-promo{ display: block; font-size: 0.8rem; font-weight: 600; color: var(--forest); }
+.line-promo-hint{ display: block; font-size: 0.78rem; color: var(--orange); }
+.line-total .price-old, .cart-row-price .price-old{ font-size: 0.85em; }
+.summary-saving span:last-child{ color: var(--forest); font-weight: 600; }
+.badge-promo{ background: var(--yellow); color: var(--yellow-ink); }
+.badge-home{ background: var(--lime); color: var(--forest-deep); margin-left: 0.25rem; }
+
+/* Admin : section « Promotion » du formulaire produit, compteur de la page d'accueil */
+.promo-box{ border: 1px solid var(--line); border-radius: var(--radius); padding: 0.9rem 1.1rem 1.1rem; display: flex; flex-direction: column; gap: 0.9rem; }
+.promo-box legend{ padding: 0 0.4rem; font-family: var(--font-display); font-weight: 600; font-size: 1.1rem; color: var(--heading); }
+.promo-preview{ margin: 0; padding: 0.6rem 0.8rem; border-radius: var(--radius-sm); background: var(--forest-soft); color: var(--forest-deep); font-size: 0.9rem; }
+.featured-summary{ margin-bottom: 1rem; }
+.featured-summary h2{ font-size: 1.15rem; margin-bottom: 0.3rem; }
+.featured-summary p{ margin: 0; font-size: 0.92rem; color: var(--ink-soft); }
