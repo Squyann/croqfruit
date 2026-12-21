@@ -25,26 +25,49 @@ if (/(^#|&)(type=recovery|error_code=otp_expired)/.test(window.location.hash)
   window.location.replace(`${ROOT}reinitialiser-mot-de-passe.html${window.location.hash}`);
 }
 
-function logoMark(variant) {
-  const ring = variant === 'light' ? 'var(--paper)' : 'var(--red)';
-  const fruit = variant === 'light' ? 'var(--red-deep)' : 'var(--paper)';
-  const leaf = variant === 'light' ? '' : '<path d="M17 10c.6-2 1.7-3 3.4-3.4" stroke="var(--leaf)" stroke-width="1.6" stroke-linecap="round" fill="none"/>';
-  return `<svg class="logo-mark" viewBox="0 0 34 34" fill="none" aria-hidden="true">
-    <circle cx="17" cy="17" r="16" fill="${ring}"/>
-    <path d="M17 10c3.5 0 6 2.7 6 6.3S20.8 23 17 23s-6-3.1-6-6.7S13.5 10 17 10Z" fill="${fruit}"/>
-    ${leaf}
-  </svg>`;
+// Logo de la marque (img/) : version complète avec le nom, version courte (fruits seuls) sur mobile.
+function logoImage(compactOnMobile = true) {
+  const full = `<img class="logo-img" src="${ROOT}img/logo-croqfruits-240.webp" srcset="${ROOT}img/logo-croqfruits-240.webp 240w, ${ROOT}img/logo-croqfruits-480.webp 480w" sizes="120px" width="240" height="140" alt="CroqFruits">`;
+  if (!compactOnMobile) return full;
+  return `<picture><source media="(max-width: 760px)" srcset="${ROOT}img/logo-mark-96.webp 1x, ${ROOT}img/logo-mark-192.webp 2x" width="96" height="65">${full}</picture>`;
 }
 
-const LOGO_WORD = '<span class="logo-word">Croq<b>Fruits</b></span>';
+const icon = (paths, width = 1.8) =>
+  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
 
-const CART_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 4h2l2.4 12.4a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.6L21 8H6"/><circle cx="10" cy="20" r="1.3" fill="currentColor" stroke="none"/><circle cx="17" cy="20" r="1.3" fill="currentColor" stroke="none"/></svg>`;
-const MENU_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg>`;
-const USER_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.3-3.6 4.2-5.4 7.5-5.4s6.2 1.8 7.5 5.4"/></svg>`;
+const ICONS = {
+  cart: icon('<path d="M3 4h2l2.2 10.2a1.6 1.6 0 0 0 1.6 1.3h8.4a1.6 1.6 0 0 0 1.6-1.2L20.5 8H6.1"/><circle cx="9.5" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/>'),
+  user: icon('<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.2-3.8 4.2-5.6 7.5-5.6s6.3 1.8 7.5 5.6"/>', 1.7),
+  menu: icon('<path d="M4 7h16M4 12h16M4 17h16"/>', 2),
+  search: icon('<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/>', 2),
+  truck: icon('<path d="M2.5 6.5h11v9h-11zM13.5 9.5h4l3 3v3h-7"/><circle cx="6.5" cy="17.5" r="1.7"/><circle cx="17" cy="17.5" r="1.7"/>'),
+  leaf: icon('<path d="M5 19c0-8 5-13 15-14-1 10-6 15-14 15"/><path d="M5 19c3-4 6-7 9-9"/>'),
+  basket: icon('<path d="M4 10h16l-1.6 8.4a2 2 0 0 1-2 1.6H7.6a2 2 0 0 1-2-1.6L4 10Z"/><path d="M8.5 10 11 4.5M15.5 10 13 4.5"/>'),
+  card: icon('<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/>'),
+  home: icon('<path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/>'),
+  grid: icon('<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><circle cx="16.8" cy="16.8" r="2.8"/><path d="m19 19 1.5 1.5"/>'),
+  arrow: icon('<path d="M5 12h14M13 6l6 6-6 6"/>', 2),
+};
+
+// Bandeau vert du haut : uniquement des informations vérifiées (zone et paiement : voir la page Livraison).
+const TOPBAR_ITEMS = [
+  ['truck', 'Livraison dans les Yvelines (78)', 'livraison.html'],
+  ['leaf', 'Fruits et légumes frais'],
+  ['basket', 'Commandes préparées à la main'],
+  ['card', 'Paiement à la livraison, carte ou espèces', 'livraison.html'],
+];
+
+function searchForm(extraClass, id) {
+  return `<form class="nav-search ${extraClass}" action="${ROOT}boutique.html" method="get" role="search">
+      ${ICONS.search}
+      <label class="sr-only" for="${id}">Rechercher un produit</label>
+      <input id="${id}" type="search" name="q" placeholder="Rechercher un produit…" autocomplete="off" maxlength="60">
+    </form>`;
+}
 
 class SiteHeader extends HTMLElement {
   connectedCallback() {
-    const active = this.getAttribute('active') || '';
+    let active = this.getAttribute('active') || '';
     const isAdmin = this.getAttribute('variant') === 'admin';
 
     if (isAdmin) {
@@ -52,8 +75,8 @@ class SiteHeader extends HTMLElement {
         <header class="site-head">
           <div class="wrap">
             <div class="nav">
-              <a class="logo" href="${ROOT}admin/index.html">${logoMark()}${LOGO_WORD}<span class="admin-tag">Administration</span></a>
-              <div class="nav-side">
+              <a class="logo" href="${ROOT}admin/index.html">${logoImage(false)}<span class="admin-tag">Administration</span></a>
+              <div class="nav-side nav-side-end">
                 <a class="account-link nav-site-link" href="${ROOT}index.html">Voir le site</a>
                 <button type="button" class="btn btn-dark btn-sm" data-logout>Se déconnecter</button>
               </div>
@@ -63,36 +86,61 @@ class SiteHeader extends HTMLElement {
       return;
     }
 
+    // Boutique ouverte sur un rayon (boutique.html?cat=Fruits) : c'est ce rayon qui est mis en avant.
+    const params = new URLSearchParams(window.location.search);
+    if (active === 'boutique' && params.get('cat')) active = `cat:${params.get('cat')}`;
+
     const item = (href, label, key) =>
-      `<li><a href="${ROOT}${href}"${key && key === active ? ' aria-current="page"' : ''}>${label}</a></li>`;
+      `<li><a href="${ROOT}${href}"${key === active ? ' aria-current="page"' : ''}>${label}</a></li>`;
+    const tab = (href, label, iconName, key) =>
+      `<a href="${ROOT}${href}"${key === active ? ' aria-current="page"' : ''}>${ICONS[iconName]}${label}</a>`;
+
+    const topbar = TOPBAR_ITEMS.map(([iconName, text, href]) => href
+      ? `<a class="topbar-item" href="${ROOT}${href}">${ICONS[iconName]}${text}</a>`
+      : `<span class="topbar-item">${ICONS[iconName]}${text}</span>`).join('');
 
     this.innerHTML = `
+      <div class="topbar"><div class="wrap topbar-inner">${topbar}</div></div>
       <header class="site-head">
         <div class="wrap">
           <div class="nav">
-            <a class="logo" href="${ROOT}index.html">${logoMark()}${LOGO_WORD}</a>
+            <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="nav-main" aria-label="Ouvrir le menu">${ICONS.menu}</button>
+            <a class="logo" href="${ROOT}index.html">${logoImage()}</a>
             <nav class="nav-main" id="nav-main" aria-label="Navigation principale">
               <ul class="nav-links">
+                ${item('index.html', 'Accueil', 'accueil')}
                 ${item('boutique.html', 'Boutique', 'boutique')}
-                ${item('livraison.html', 'Livraison', 'livraison')}
-                ${item('index.html#comment', 'Comment ça marche', '')}
-                ${item('a-propos.html', 'Qui sommes-nous', 'a-propos')}
-                ${item('contact.html', 'Contact', 'contact')}
+                ${item('boutique.html?cat=Fruits', 'Fruits', 'cat:Fruits')}
+                ${item('boutique.html?cat=L%C3%A9gumes', 'Légumes', 'cat:Légumes')}
+                ${item('boutique.html?cat=Paniers', 'Paniers', 'cat:Paniers')}
+                ${item('boutique.html?cat=%C3%89picerie', 'Épicerie', 'cat:Épicerie')}
                 <li data-admin-link hidden><a href="${ROOT}admin/index.html">Administration</a></li>
               </ul>
+              ${searchForm('nav-search-menu', 'search-menu')}
             </nav>
+            ${searchForm('nav-search-bar', 'search-bar')}
             <div class="nav-side">
               <a class="account-link" href="${ROOT}admin/index.html" data-admin-link hidden>Administration</a>
-              <a class="account-link" href="${ROOT}connexion.html" data-auth-link aria-label="Se connecter">${USER_ICON}<span data-auth-label>Se connecter</span></a>
-              <a class="cart-btn" href="${ROOT}panier.html" data-cart-trigger aria-label="Voir le panier">
-                ${CART_ICON}
+              <a class="icon-link" href="${ROOT}connexion.html" data-auth-link aria-label="Se connecter">${ICONS.user}<span class="sr-only" data-auth-label>Se connecter</span></a>
+              <a class="icon-link" href="${ROOT}panier.html" data-cart-trigger aria-label="Voir le panier">
+                ${ICONS.cart}
                 <span class="cart-badge" data-cart-badge hidden>0</span>
               </a>
-              <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="nav-main" aria-label="Ouvrir le menu">${MENU_ICON}</button>
             </div>
           </div>
         </div>
-      </header>`;
+      </header>
+      <nav class="tabbar" aria-label="Accès rapide">
+        ${tab('index.html', 'Accueil', 'home', 'accueil')}
+        ${tab('boutique.html', 'Produits', 'grid', 'boutique')}
+        ${tab('boutique.html?cat=Paniers', 'Paniers', 'basket', 'cat:Paniers')}
+        ${tab('compte.html', 'Compte', 'user', 'compte')}
+      </nav>`;
+    document.documentElement.classList.add('has-tabbar');
+
+    // Recherche déjà faite (boutique.html?q=…) : on la remet dans les champs.
+    const query = params.get('q');
+    if (query) this.querySelectorAll('.nav-search input').forEach((input) => { input.value = query; });
 
     const header = this.querySelector('header');
     const toggle = this.querySelector('.nav-toggle');
@@ -105,7 +153,7 @@ class SiteHeader extends HTMLElement {
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') setOpen(false);
     });
-    // Un clic en dehors de la pilule referme le menu ; un lien du menu aussi (ancre de la même page).
+    // Un clic en dehors du menu le referme ; un lien du menu aussi (ancre de la même page).
     document.addEventListener('click', (event) => {
       if (!event.target.closest('.nav') || event.target.closest('.nav-links a')) setOpen(false);
     });
@@ -126,13 +174,19 @@ class SiteFooter extends HTMLElement {
       <footer class="site-foot">
         <div class="wrap">
           <div class="foot-cta">
-            <h2>Des fruits et légumes frais, livrés chez vous.</h2>
-            <a class="btn btn-primary btn-lg" href="${ROOT}boutique.html">Voir la boutique <span aria-hidden="true">→</span></a>
+            <div>
+              <h2>Envie de croquer dans du frais&nbsp;?</h2>
+              <p>Des fruits et légumes choisis par votre primeur, préparés à la main et livrés chez vous.</p>
+            </div>
+            <div class="foot-cta-actions">
+              <a class="btn btn-dark btn-lg" href="${ROOT}boutique.html">Voir les produits ${ICONS.arrow}</a>
+              <a class="btn btn-ghost btn-lg" href="${ROOT}inscription.html">Créer mon compte</a>
+            </div>
           </div>
         </div>
         <div class="wrap footer-grid">
           <div>
-            <a class="logo" href="${ROOT}index.html">${logoMark()}${LOGO_WORD}</a>
+            <a class="foot-logo" href="${ROOT}index.html">${logoImage(false)}</a>
             <p class="footer-tagline">Fruits et légumes sélectionnés par votre primeur auprès de producteurs, livrés chez vous.</p>
             ${contact ? `<div class="footer-col footer-contact">${contact}</div>` : ''}
           </div>
@@ -140,6 +194,7 @@ class SiteFooter extends HTMLElement {
             <h5>Le service</h5>
             ${link('boutique.html', 'Boutique')}
             ${link('livraison.html', 'Livraison')}
+            ${link('index.html#comment', 'Comment ça marche')}
             ${link('a-propos.html', 'Qui sommes-nous')}
             ${link('faq.html', 'Questions fréquentes')}
             ${link('contact.html', 'Contact')}
@@ -162,7 +217,6 @@ class SiteFooter extends HTMLElement {
           <span>© ${new Date().getFullYear()} CroqFruits</span>
           <a href="#">Haut de page ↑</a>
         </div>
-        <div class="foot-word" aria-hidden="true">CroqFruits</div>
       </footer>`;
   }
 }

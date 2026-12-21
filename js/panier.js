@@ -18,7 +18,7 @@ function renderLine(item) {
 
   return `
     <li class="line" data-product-id="${escapeHtml(item.id)}">
-      <div class="line-media">${renderMedia(item)}</div>
+      <div class="line-media tint-${productTint(item)}">${renderMedia(item)}</div>
       <div class="line-info">
         <span class="line-name">${escapeHtml(item.name)}</span>
         <span class="line-unit">${unitLabel}</span>

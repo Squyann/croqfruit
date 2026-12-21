@@ -5,12 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Boutique — CroqFruits</title>
 <meta name="description" content="Découvrez les fruits et légumes disponibles chez CroqFruits et composez votre commande.">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="css/style.css?v=20261220b">
-<link rel="stylesheet" href="css/boutique.css?v=20261220b">
-<script src="js/layout.js?v=20261220b"></script>
+<link rel="preload" href="fonts/dm-sans-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/fredoka-wght.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css?v=20261221b">
+<link rel="stylesheet" href="css/boutique.css?v=20261221b">
+<script src="js/layout.js?v=20261221b"></script>
 </head>
 <body>
 
@@ -20,12 +21,13 @@
   <section class="page-intro">
     <div class="wrap">
       <span class="eyebrow">Boutique</span>
-      <h1>Tous nos produits frais</h1>
+      <h1 class="title-swoosh">Tous nos produits frais</h1>
       <p class="lede">La sélection change chaque semaine selon ce que votre primeur achète auprès de ses producteurs. Ajoutez vos produits au panier, on s'occupe du reste.</p>
     </div>
   </section>
 
   <section class="wrap">
+    <p class="search-note" id="search-note" hidden>Résultats pour <strong></strong> <a class="btn-text" href="boutique.html">Effacer la recherche</a></p>
     <div class="filters" id="filters"></div>
     <div class="products-grid" id="products-grid"></div>
   </section>
@@ -50,11 +52,11 @@
   </div>
 </aside>
 
-<script src="js/vendor/supabase.js?v=20261220b"></script>
-<script src="js/supabase-client.js?v=20261220b"></script>
-<script src="js/utils.js?v=20261220b"></script>
-<script src="js/cart.js?v=20261220b"></script>
-<script src="js/auth.js?v=20261220b"></script>
-<script src="js/boutique.js?v=20261220b"></script>
+<script src="js/vendor/supabase.js?v=20261221b"></script>
+<script src="js/supabase-client.js?v=20261221b"></script>
+<script src="js/utils.js?v=20261221b"></script>
+<script src="js/cart.js?v=20261221b"></script>
+<script src="js/auth.js?v=20261221b"></script>
+<script src="js/boutique.js?v=20261221b"></script>
 </body>
 </html>

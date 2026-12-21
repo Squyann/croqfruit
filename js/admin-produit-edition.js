@@ -21,6 +21,7 @@ const UNIT_HELP = {
   kg: 'Le client choisit sa quantité par 0,5 kg.',
   barquette: 'Le client choisit un nombre de barquettes.',
   'pièce': 'Le client choisit un nombre de pièces.',
+  panier: 'Le client choisit un nombre de paniers.',
 };
 
 // Libellés qui dépendent du type de vente ; le poids d'une unité n'a de sens que hors kilo.

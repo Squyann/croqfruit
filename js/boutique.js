@@ -1,6 +1,13 @@
 let allProducts = [];
 let productsById = new Map();
 let activeCategory = 'all';
+// Recherche depuis l'en-tête (boutique.html?q=tomate) : sans accents ni majuscules.
+const searchQuery = (new URLSearchParams(window.location.search).get('q') || '').trim().slice(0, 60);
+const normalize = (text) => String(text || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+function matchesSearch(product) {
+  const text = normalize(`${product.name} ${product.category} ${product.origin} ${product.description}`);
+  return normalize(searchQuery).split(/\s+/).every((word) => text.includes(word));
+}
 
 // Quantité choisie sur chaque carte, avant « Valider ». Par défaut : celle déjà dans le panier,
 // sinon 1 kg, 1 barquette ou 1 pièce.
@@ -59,14 +66,14 @@ function renderProductCard(product) {
   const perKilo = pricePerKilo(product);
   return `
     <article class="product-card" data-product-id="${product.id}">
-      <div class="product-media">${renderMedia(product)}</div>
+      <div class="product-media tint-${productTint(product)}">${renderMedia(product)}</div>
       <div class="product-body">
-        ${product.category ? `<span class="product-category">${escapeHtml(product.category)}</span>` : ''}
         <div class="product-title">
           <h3 class="product-name">${escapeHtml(product.name)}</h3>
+          ${product.origin ? `<span class="product-origin"><span class="sr-only">Provenance : </span>${escapeHtml(product.origin)}</span>` : ''}
           ${renderInfoBubble(product)}
         </div>
-        ${product.origin ? `<p class="product-origin">Provenance : ${escapeHtml(product.origin)}</p>` : ''}
+        <p class="product-sale">${escapeHtml(saleUnitText(product.unit))}</p>
         <div class="product-row">
           <div class="product-prices">
             <span class="product-price">${formatPrice(product.price)} <span class="product-unit">/ ${escapeHtml(product.unit)}</span></span>
@@ -84,24 +91,27 @@ function renderFilters(categories) {
     container.innerHTML = '';
     return;
   }
-  // Fruits, Légumes, Épicerie dans cet ordre, puis une éventuelle autre catégorie (ancien produit).
+  // Fruits, Légumes, Paniers, Épicerie dans cet ordre, puis une éventuelle autre catégorie (ancien produit).
   categories.sort((a, b) => (PRODUCT_CATEGORIES.indexOf(a) + 1 || 99) - (PRODUCT_CATEGORIES.indexOf(b) + 1 || 99));
   const chips = ['all', ...categories];
   container.innerHTML = chips
     .map((cat) => {
       const label = cat === 'all' ? 'Tous' : escapeHtml(cat);
       const active = cat === activeCategory ? ' is-active' : '';
-      return `<button type="button" class="filter-chip${active}" data-category="${escapeHtml(cat)}">${label}</button>`;
+      return `<button type="button" class="filter-chip${active}" data-category="${escapeHtml(cat)}" aria-pressed="${cat === activeCategory}">${label}</button>`;
     })
     .join('');
 }
 
 function renderGrid() {
   const grid = document.getElementById('products-grid');
-  const visible = activeCategory === 'all' ? allProducts : allProducts.filter((p) => p.category === activeCategory);
+  let visible = activeCategory === 'all' ? allProducts : allProducts.filter((p) => p.category === activeCategory);
+  if (searchQuery) visible = visible.filter(matchesSearch);
 
   if (visible.length === 0) {
-    grid.innerHTML = '<p class="state-message">Aucun produit dans cette catégorie pour le moment.</p>';
+    grid.innerHTML = searchQuery
+      ? '<p class="state-message">Aucun produit ne correspond à votre recherche.</p>'
+      : '<p class="state-message">Aucun produit dans cette catégorie pour le moment.</p>';
     return;
   }
   grid.innerHTML = visible.map(renderProductCard).join('');
@@ -143,9 +153,21 @@ async function loadProducts() {
   allProducts = products;
   productsById = new Map(products.map((p) => [p.id, p]));
 
-  const categories = [...new Set(products.map((p) => p.category).filter(Boolean))];
+  // Pendant une recherche, seuls les rayons des produits trouvés sont proposés.
+  const matching = searchQuery ? products.filter((p) => matchesSearch(p)) : products;
+  const categories = [...new Set(matching.map((p) => p.category).filter(Boolean))];
+  // Lien depuis l'accueil (boutique.html?cat=Fruits) : le rayon demandé est présélectionné s'il existe.
+  const wanted = new URLSearchParams(window.location.search).get('cat');
+  if (wanted && categories.includes(wanted)) activeCategory = wanted;
   renderFilters(categories);
   renderGrid();
+}
+
+// Rappel de la recherche en cours, avec un lien pour l'effacer.
+if (searchQuery) {
+  const note = document.getElementById('search-note');
+  note.querySelector('strong').textContent = `« ${searchQuery} »`;
+  note.hidden = false;
 }
 
 // ---------- bulles de description ----------
@@ -204,6 +226,7 @@ document.getElementById('filters').addEventListener('click', (event) => {
   activeCategory = chip.dataset.category;
   document.querySelectorAll('.filter-chip').forEach((el) => {
     el.classList.toggle('is-active', el.dataset.category === activeCategory);
+    el.setAttribute('aria-pressed', String(el.dataset.category === activeCategory));
   });
   renderGrid();
 });
@@ -224,7 +247,7 @@ function renderCartDrawer() {
 function renderCartRow(item) {
   return `
     <li class="cart-row" data-product-id="${escapeHtml(item.id)}">
-      <div class="cart-row-media">${renderMedia(item)}</div>
+      <div class="cart-row-media tint-${productTint(item)}">${renderMedia(item)}</div>
       <div class="cart-row-info">
         <span class="cart-row-name">${escapeHtml(item.name)}</span>
         <span class="cart-row-price">${formatPrice(item.price)} / ${escapeHtml(item.unit)} · ${formatPrice(lineTotal(item.price, item.qty))}</span>

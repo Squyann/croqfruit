@@ -1,30 +1,135 @@
-// Accueil : aperçu de quelques produits de la boutique. Sans produit (ou si la base ne répond pas),
-// le bandeau « Voir la boutique » reste affiché à la place.
-const HOME_PRODUCTS_SHOWN = 4;
+// Accueil : paniers du moment (produits du rayon « Paniers ») et aperçu des autres produits,
+// avec un bouton vert qui ajoute directement au panier. Sans produit (ou si la base ne répond pas),
+// le bandeau « Voir la boutique » reste affiché et la rangée des paniers reste masquée.
+const HOME_PRODUCTS_SHOWN = 8;
+const CART_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.2 10.2a1.6 1.6 0 0 0 1.6 1.3h8.4a1.6 1.6 0 0 0 1.6-1.2L20.5 8H6.1"/><circle cx="9.5" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></svg>';
+const PEOPLE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.8-3 3.2-4.6 6-4.6s5.2 1.6 6 4.6"/><path d="M16 5.2a3 3 0 0 1 0 5.6M18 14.6c1.6.6 2.6 2 3 4.4"/></svg>';
 
-function renderMiniCard(product) {
+let productsById = new Map();
+let homeCategory = 'all';
+let others = [];
+
+function addButton(product) {
+  return `<button type="button" class="add-btn" data-add="${product.id}" aria-label="Ajouter ${escapeHtml(product.name)} au panier">${CART_SVG}</button>`;
+}
+
+function priceHtml(product) {
+  return `<span class="price-big">${formatPrice(product.price)} ${product.unit === 'panier' ? '' : `<small>/ ${escapeHtml(product.unit)}</small>`}</span>`;
+}
+
+// Description d'un panier : « Pour 4 à 6 personnes. Le reste… » → ligne « personnes » + texte.
+function splitBasketDescription(text) {
+  const match = /^Pour (.+?personnes?)\.\s*/i.exec(text || '');
+  return match ? { people: match[1], rest: text.slice(match[0].length) } : { people: '', rest: text || '' };
+}
+
+function renderBasketCard(product) {
+  const { people, rest } = splitBasketDescription(product.description);
   return `
-    <a class="mini-card" href="boutique.html">
-      <span class="mini-media">${renderMedia(product)}</span>
-      <span class="mini-body">
-        <span class="mini-name">${escapeHtml(product.name)}</span>
-        ${product.origin ? `<span class="mini-origin">${escapeHtml(product.origin)}</span>` : ''}
-        <span class="mini-price">${formatPrice(product.price)} <small>/ ${escapeHtml(product.unit)}</small></span>
-      </span>
-    </a>`;
+    <article class="basket-card">
+      <div class="basket-media tint-${productTint(product)}">${renderMedia(product)}</div>
+      <div class="basket-body">
+        <h3>${escapeHtml(product.name)}</h3>
+        ${people ? `<span class="basket-people">${PEOPLE_SVG}${escapeHtml(people)}</span>` : ''}
+        ${rest ? `<p class="basket-desc">${escapeHtml(rest)}</p>` : ''}
+        <div class="basket-foot">${priceHtml(product)}${addButton(product)}</div>
+      </div>
+    </article>`;
+}
+
+function renderTile(product) {
+  const label = product.origin || product.category;
+  return `
+    <article class="tile">
+      ${label ? `<span class="ribbon" data-cat="${escapeHtml(product.category || '')}">${product.origin ? '<span class="sr-only">Provenance : </span>' : ''}${escapeHtml(label)}</span>` : ''}
+      <div class="tile-media tint-${productTint(product)}">${renderMedia(product)}</div>
+      <h3>${escapeHtml(product.name)}</h3>
+      <p class="tile-unit">${escapeHtml(saleUnitText(product.unit))}</p>
+      <div class="basket-foot">${priceHtml(product)}${addButton(product)}</div>
+    </article>`;
+}
+
+function renderHomeFilters() {
+  const categories = [...new Set(others.map((p) => p.category).filter(Boolean))]
+    .sort((a, b) => (PRODUCT_CATEGORIES.indexOf(a) + 1 || 99) - (PRODUCT_CATEGORIES.indexOf(b) + 1 || 99));
+  const container = document.querySelector('[data-home-filters]');
+  if (categories.length <= 1) { container.innerHTML = ''; return; }
+  container.innerHTML = ['all', ...categories].map((cat) => `
+    <button type="button" class="filter-chip${cat === homeCategory ? ' is-active' : ''}" data-category="${escapeHtml(cat)}" aria-pressed="${cat === homeCategory}">${cat === 'all' ? 'Tous' : escapeHtml(cat)}</button>`).join('');
+}
+
+function renderHomeGrid() {
+  const visible = homeCategory === 'all' ? others : others.filter((p) => p.category === homeCategory);
+  document.querySelector('[data-home-products]').innerHTML = visible.slice(0, HOME_PRODUCTS_SHOWN).map(renderTile).join('');
+}
+
+// ---------- ajout au panier ----------
+let toastTimer;
+function showToast(text) {
+  const toast = document.querySelector('[data-toast]');
+  toast.innerHTML = `${escapeHtml(text)} <a href="panier.html">Voir le panier</a>`;
+  toast.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { toast.hidden = true; }, 3200);
+}
+
+document.addEventListener('click', (event) => {
+  const add = event.target.closest('[data-add]');
+  if (add) {
+    const product = productsById.get(add.dataset.add);
+    if (!product) return;
+    // Un clic = 1 kg, 1 barquette, 1 pièce ou 1 panier de plus.
+    const step = product.unit === 'kg' ? 1 : qtyStep(product.unit);
+    Cart.put(product, Math.min(Cart.getQty(product.id) + step, 99));
+    add.classList.add('is-done');
+    setTimeout(() => add.classList.remove('is-done'), 1200);
+    showToast(`${product.name} ajouté au panier.`);
+    return;
+  }
+  const chip = event.target.closest('[data-home-filters] [data-category]');
+  if (chip) {
+    homeCategory = chip.dataset.category;
+    renderHomeFilters();
+    renderHomeGrid();
+  }
+});
+
+// ---------- carrousel des paniers ----------
+function setupCarousel() {
+  const track = document.querySelector('[data-baskets]');
+  const prev = document.querySelector('[data-carousel="-1"]');
+  const next = document.querySelector('[data-carousel="1"]');
+  const refresh = () => {
+    const max = track.scrollWidth - track.clientWidth;
+    prev.hidden = track.scrollLeft <= 4;
+    next.hidden = track.scrollLeft >= max - 4;
+  };
+  [prev, next].forEach((button) => button.addEventListener('click', () => {
+    track.scrollBy({ left: Number(button.dataset.carousel) * track.clientWidth * 0.9 });
+  }));
+  track.addEventListener('scroll', refresh, { passive: true });
+  window.addEventListener('resize', refresh);
+  refresh();
 }
 
 (async () => {
   const { products, error } = await fetchProducts();
   if (error || products.length === 0) return;
+  productsById = new Map(products.map((p) => [p.id, p]));
 
-  const latest = [...products].sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
-  const grid = document.querySelector('[data-home-products]');
-  grid.innerHTML = latest.slice(0, HOME_PRODUCTS_SHOWN).map(renderMiniCard).join('');
-  grid.hidden = false;
+  const baskets = products.filter((p) => p.category === 'Paniers');
+  if (baskets.length) {
+    document.querySelector('[data-baskets]').innerHTML = baskets.map(renderBasketCard).join('');
+    document.querySelector('[data-home-baskets]').hidden = false;
+    setupCarousel();
+  }
+
+  others = products
+    .filter((p) => p.category !== 'Paniers')
+    .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+  if (others.length === 0) return;
+  renderHomeFilters();
+  renderHomeGrid();
+  document.querySelector('[data-home-products]').hidden = false;
   document.querySelector('[data-home-banner]').hidden = true;
-
-  const all = document.querySelector('[data-home-all]');
-  all.firstChild.textContent = products.length > HOME_PRODUCTS_SHOWN ? `Voir les ${products.length} produits ` : 'Tout voir ';
-  all.hidden = false;
 })();

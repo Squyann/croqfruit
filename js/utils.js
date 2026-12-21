@@ -31,8 +31,9 @@ const SALE_UNITS = {
   kg: { label: 'Au kilo', priceLabel: 'Prix au kilo', step: 0.5 },
   barquette: { label: 'À la barquette', priceLabel: 'Prix de la barquette', step: 1 },
   'pièce': { label: 'À la pièce', priceLabel: 'Prix à la pièce', step: 1 },
+  panier: { label: 'Au panier (panier composé)', priceLabel: 'Prix du panier', step: 1 },
 };
-const PRODUCT_CATEGORIES = ['Fruits', 'Légumes', 'Épicerie'];
+const PRODUCT_CATEGORIES = ['Fruits', 'Légumes', 'Paniers', 'Épicerie'];
 
 // Pas de quantité (qtyStep), arrondi (roundQty) et montant d'une ligne (lineTotal) : voir js/cart.js.
 
@@ -161,6 +162,23 @@ function formatDateTime(isoDate) {
 
 function productInitial(name) {
   return escapeHtml((name || '?').trim().charAt(0).toUpperCase());
+}
+
+// Couleur pastel (1 à 5) derrière un produit : toujours la même pour un même nom.
+function productTint(product) {
+  const name = String((product && product.name) || '');
+  let hash = 0;
+  for (let i = 0; i < name.length; i += 1) hash = (hash * 31 + name.charCodeAt(i)) >>> 0;
+  return (hash % 5) + 1;
+}
+
+// « Vendu au kg », « Vendu à la barquette », « Vendu à la pièce ».
+function saleUnitText(unit) {
+  if (unit === 'kg') return 'Vendu au kilo';
+  if (unit === 'barquette') return 'Vendu à la barquette';
+  if (unit === 'pièce') return 'Vendu à la pièce';
+  if (unit === 'panier') return 'Panier composé';
+  return unit ? `Vendu par ${unit}` : '';
 }
 
 function renderMedia(product, sizeClass) {

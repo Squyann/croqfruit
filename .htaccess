@@ -1,5 +1,10 @@
 # Réglages pour l'hébergeur (Hostinger, Apache ou LiteSpeed). À déposer à la racine du site (public_html).
 
+# Polices du site (dossier fonts/) : type correct, indispensable avec « nosniff » ci-dessous.
+<IfModule mod_mime.c>
+  AddType font/woff2 .woff2
+</IfModule>
+
 <IfModule mod_headers.c>
   # Pages, styles et scripts : le navigateur redemande toujours au serveur s'ils ont changé
   # (réponse « 304 » très légère s'ils sont identiques). Sans cela, Hostinger les fait garder 7 jours
@@ -9,6 +14,10 @@
   </FilesMatch>
   <FilesMatch "\.(svg|ico|png|jpe?g|webp)$">
     Header set Cache-Control "public, max-age=604800"
+  </FilesMatch>
+  # Polices : elles ne changent jamais, gardées 30 jours.
+  <FilesMatch "\.woff2$">
+    Header set Cache-Control "public, max-age=2592000"
   </FilesMatch>
 
   # ---------- sécurité (audit du 20/12/2026) ----------
