@@ -803,10 +803,6 @@ body.is-checking main{ visibility: hidden; }
 .site-foot :focus-visible{ outline-color: var(--yellow); }
 
 /* ---------- apparition au défilement (accueil) ---------- */
-@media (prefers-reduced-motion: no-preference){
-  .reveal-on [data-reveal]{ opacity: 0; transform: translateY(22px); transition: opacity .8s var(--ease-out), transform .8s var(--ease-out); }
-  .reveal-on [data-reveal].is-visible{ opacity: 1; transform: none; }
-}
 
 /* ---------- Promotions ---------- */
 .product-media, .tile-media, .basket-media{ position: relative; }

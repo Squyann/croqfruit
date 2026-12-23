@@ -253,3 +253,80 @@
 }
 .toast a{ color: var(--yellow); margin-left: 0.5rem; }
 .toast[hidden]{ display: none; }
+/* =========================================================
+   Petites animations
+   Tout est ici. Rien ne bouge si l'appareil demande de réduire les animations, et sans JavaScript
+   le contenu reste visible (la classe .reveal-on est posée par js/layout.js).
+   [data-animate] : les éléments du bloc apparaissent l'un après l'autre à l'arrivée à l'écran.
+   ========================================================= */
+@media screen and (prefers-reduced-motion: no-preference){
+  /* ---------- à l'ouverture : bannière ---------- */
+  .hero-photo{ overflow: hidden; }
+  .hero-photo img{ animation: photo-settle 1.8s var(--ease-out) backwards; }
+  .hero-copy > *{ animation: rise .7s var(--ease-out) backwards; }
+  .hero-copy > :nth-child(2){ animation-delay: .08s; }
+  .hero-copy > :nth-child(3){ animation-delay: .18s; }
+  .hero-copy > :nth-child(4){ animation-delay: .28s; }
+  .hero .hl-line{ animation: underline .7s .65s var(--ease-out) backwards; }
+  /* La vague jaune ondule très lentement */
+  .hero-wave-bottom{ transform-origin: 50% 100%; animation: wave 7s ease-in-out infinite alternate; }
+
+  /* ---------- à l'arrivée à l'écran ---------- */
+  .reveal-on [data-animate]:not(.is-visible) > *{ opacity: 0; }
+  .reveal-on [data-animate].is-visible > *{ animation: rise .6s var(--ease-out) backwards; }
+  .reveal-on [data-animate].is-visible > :nth-child(2){ animation-delay: .07s; }
+  .reveal-on [data-animate].is-visible > :nth-child(3){ animation-delay: .14s; }
+  .reveal-on [data-animate].is-visible > :nth-child(4){ animation-delay: .21s; }
+  .reveal-on [data-animate].is-visible > :nth-child(n+5){ animation-delay: .28s; }
+  /* Le petit trait jaune se dessine sous le titre */
+  .reveal-on .home-head .title-swoosh::after{ clip-path: inset(0 100% 0 0); }
+  .reveal-on .home-head.is-visible .title-swoosh::after{ clip-path: inset(0); transition: clip-path .6s .25s var(--ease-out); }
+
+  /* Engagements : le camion arrive, la pousse grandit, la coche se dessine, la carte se pose */
+  .reveal-on .promise-list.is-visible svg{ animation: .7s .2s var(--ease-out) backwards; }
+  .reveal-on .promise-list.is-visible li:nth-child(1) svg{ animation-name: drive; }
+  .reveal-on .promise-list.is-visible li:nth-child(2) svg{ animation-name: sprout; transform-origin: 50% 90%; }
+  .reveal-on .promise-list.is-visible li:nth-child(4) svg{ animation-name: settle; }
+  .promise-check{ stroke-dasharray: 1; }
+  .reveal-on .promise-list.is-visible .promise-check{ animation: draw .5s .55s ease-out backwards; }
+
+  .reveal-on .is-visible .promo-badge{ animation: pop .45s .4s var(--ease-out) backwards; }
+  .reveal-on .steps.is-visible .step-num{ animation: pop .45s .3s var(--ease-out) backwards; }
+
+  /* ---------- ajout au panier ---------- */
+  .add-btn.is-done{ animation: press .35s var(--ease-out); }
+  .cart-badge.is-bump{ animation: bump .45s var(--ease-out); }
+  .toast{ animation: toast-in .3s var(--ease-out); transition: opacity .2s ease, translate .2s ease; }
+  .toast.is-leaving{ opacity: 0; translate: -50% 10px; }
+  .add-btn:active{ transform: scale(.94); }
+
+  /* ---------- au survol (souris uniquement) ---------- */
+  .hero-ctas svg, .univers-go, .univers-go svg, .univers-card img, .basket-media img,
+  .tile-media img, .tile-media .product-placeholder{ transition: transform .35s var(--ease-out), background-color .25s ease; }
+  .basket-card, .tile{ transition: transform .25s var(--ease-out), box-shadow .25s ease; }
+  @media (hover: hover){
+    .hero-ctas .btn-light:hover svg{ transform: translateX(4px); }
+    .hero-ctas .btn-sun:hover svg{ transform: rotate(-8deg) scale(1.08); }
+    .univers-card img{ transform-origin: 100% 60%; }
+    .univers-card:hover img{ transform: scale(1.07); }
+    .univers-card:hover .univers-go{ background: var(--yellow); }
+    .univers-card:hover .univers-go svg{ transform: translateX(2px); }
+    .basket-card:hover, .tile:hover{ transform: translateY(-3px); box-shadow: var(--shadow-md); }
+    .basket-card:hover .basket-media img,
+    .tile:hover .tile-media img, .tile:hover .product-placeholder{ transform: scale(1.05); }
+  }
+}
+
+/* `translate` et `scale` plutôt que `transform`, pour ne pas gêner les effets de survol */
+@keyframes rise{ from{ opacity: 0; translate: 0 16px; } }
+@keyframes photo-settle{ from{ scale: 1.08; } }
+@keyframes underline{ from{ background-size: 0 0.22em; } }
+@keyframes wave{ to{ transform: scaleY(1.22); } }
+@keyframes drive{ from{ translate: -18px 0; } 65%{ translate: 3px 0; } }
+@keyframes sprout{ from{ scale: .55; } 65%{ scale: 1.07; } }
+@keyframes settle{ from{ rotate: -14deg; } 65%{ rotate: 3deg; } }
+@keyframes draw{ from{ stroke-dashoffset: 1; opacity: 0; } 15%{ opacity: 1; } to{ stroke-dashoffset: 0; } }
+@keyframes pop{ from{ opacity: 0; scale: .6; } 65%{ opacity: 1; scale: 1.08; } }
+@keyframes press{ from{ scale: .88; } 60%{ scale: 1.07; } }
+@keyframes bump{ 35%{ scale: 1.4; } 70%{ scale: .92; } }
+@keyframes toast-in{ from{ opacity: 0; translate: -50% 14px; } }

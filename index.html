@@ -9,9 +9,9 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="fonts/dm-sans-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/fredoka-wght.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=20261222a">
-<link rel="stylesheet" href="css/home.css?v=20261222a">
-<script src="js/layout.js?v=20261222a"></script>
+<link rel="stylesheet" href="css/style.css?v=20261222b">
+<link rel="stylesheet" href="css/home.css?v=20261222b">
+<script src="js/layout.js?v=20261222b"></script>
 </head>
 <body>
 
@@ -44,7 +44,7 @@
   </section>
 
   <section class="wrap" aria-label="Nos engagements">
-    <ul class="promise-list">
+    <ul class="promise-list" data-animate>
       <li>
         <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h16v12H3zM19 13h5l4 4.5V21h-9"/><circle cx="8.5" cy="23.5" r="2.3"/><circle cx="23" cy="23.5" r="2.3"/><path d="M6 13h6"/></svg>
         <span><strong>Livraison à domicile</strong>Dans les Yvelines, sur le créneau choisi</span>
@@ -54,7 +54,7 @@
         <span><strong>Produits frais</strong>Achetés chaque semaine aux producteurs</span>
       </li>
       <li>
-        <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4l3 2.6 4-.4.9 3.9 3.5 2-1.6 3.7 1.6 3.7-3.5 2-.9 3.9-4-.4L16 28l-3-2.6-4 .4-.9-3.9-3.5-2 1.6-3.7-1.6-3.7 3.5-2 .9-3.9 4 .4Z"/><path d="m11.5 16 3 3 6-6"/></svg>
+        <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4l3 2.6 4-.4.9 3.9 3.5 2-1.6 3.7 1.6 3.7-3.5 2-.9 3.9-4-.4L16 28l-3-2.6-4 .4-.9-3.9-3.5-2 1.6-3.7-1.6-3.7 3.5-2 .9-3.9 4 .4Z"/><path class="promise-check" pathLength="1" d="m11.5 16 3 3 6-6"/></svg>
         <span><strong>Préparé à la main</strong>Chaque commande, par votre primeur</span>
       </li>
       <li>
@@ -66,13 +66,13 @@
 
   <section class="home-block" aria-labelledby="univers-title">
     <div class="wrap">
-      <div class="home-head">
+      <div class="home-head" data-animate>
         <h2 class="title-swoosh" id="univers-title">Nos univers</h2>
         <a class="link-arrow" href="boutique.html">Voir toute la boutique
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </a>
       </div>
-      <div class="univers-grid">
+      <div class="univers-grid" data-animate>
         <a class="univers-card univers-fruits" href="boutique.html?cat=Fruits">
           <span class="univers-name">Fruits</span>
           <span class="univers-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
@@ -99,14 +99,14 @@
 
   <section class="home-block" aria-labelledby="paniers-title" data-home-baskets hidden>
     <div class="wrap">
-      <div class="home-head">
+      <div class="home-head" data-animate>
         <h2 class="title-swoosh" id="paniers-title">Nos paniers du moment</h2>
       </div>
       <div class="carousel">
         <button type="button" class="carousel-btn carousel-prev" data-carousel="-1" aria-label="Paniers précédents">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
         </button>
-        <div class="basket-track" data-baskets tabindex="0" aria-label="Paniers"></div>
+        <div class="basket-track" data-animate data-baskets tabindex="0" aria-label="Paniers"></div>
         <button type="button" class="carousel-btn carousel-next" data-carousel="1" aria-label="Paniers suivants">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </button>
@@ -116,14 +116,14 @@
 
   <section class="home-block" aria-labelledby="produits-title">
     <div class="wrap">
-      <div class="home-head home-head--filters">
+      <div class="home-head home-head--filters" data-animate>
         <h2 class="title-swoosh" id="produits-title">Nos produits du moment</h2>
         <div class="filters filters--inline" data-home-filters></div>
         <a class="link-arrow" href="boutique.html">Voir tout
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </a>
       </div>
-      <div class="tile-grid" data-home-products hidden></div>
+      <div class="tile-grid" data-animate data-home-products hidden></div>
       <div class="shop-banner" data-home-banner>
         <div>
           <h3>Découvrez ce qui est disponible cette semaine</h3>
@@ -136,26 +136,26 @@
 
   <section class="home-block how" id="comment" aria-labelledby="comment-title">
     <div class="wrap">
-      <div class="home-head">
+      <div class="home-head" data-animate>
         <h2 class="title-swoosh" id="comment-title">Comment ça marche&nbsp;?</h2>
       </div>
-      <ol class="steps">
-        <li class="step" data-reveal>
+      <ol class="steps" data-animate>
+        <li class="step">
           <span class="step-num">1</span>
           <h3>Choisissez vos produits</h3>
           <p>Composez votre panier parmi les fruits et légumes de la semaine. Un compte client est nécessaire pour valider votre commande.</p>
         </li>
-        <li class="step" data-reveal>
+        <li class="step">
           <span class="step-num">2</span>
           <h3>Validation par SMS</h3>
           <p>Votre primeur vérifie votre commande et vous envoie un SMS pour la valider.</p>
         </li>
-        <li class="step" data-reveal>
+        <li class="step">
           <span class="step-num">3</span>
           <h3>Préparé à la main</h3>
           <p>Chaque commande est préparée à la main, à partir de ses achats de la semaine auprès de producteurs.</p>
         </li>
-        <li class="step" data-reveal>
+        <li class="step">
           <span class="step-num">4</span>
           <h3>Livré chez vous</h3>
           <p>Directement à votre domicile, sur le créneau choisi. Vous payez à la livraison, par carte ou en espèces. <a href="livraison.html">Voir les détails de livraison</a>.</p>
@@ -170,11 +170,11 @@
 
 <site-footer></site-footer>
 
-<script src="js/vendor/supabase.js?v=20261222a"></script>
-<script src="js/supabase-client.js?v=20261222a"></script>
-<script src="js/utils.js?v=20261222a"></script>
-<script src="js/cart.js?v=20261222a"></script>
-<script src="js/auth.js?v=20261222a"></script>
-<script src="js/home.js?v=20261222a"></script>
+<script src="js/vendor/supabase.js?v=20261222b"></script>
+<script src="js/supabase-client.js?v=20261222b"></script>
+<script src="js/utils.js?v=20261222b"></script>
+<script src="js/cart.js?v=20261222b"></script>
+<script src="js/auth.js?v=20261222b"></script>
+<script src="js/home.js?v=20261222b"></script>
 </body>
 </html>

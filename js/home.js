@@ -12,6 +12,7 @@ function pickForHome(list, max) {
   return (featured.length ? featured : newest).slice(0, max);
 }
 const CART_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.2 10.2a1.6 1.6 0 0 0 1.6 1.3h8.4a1.6 1.6 0 0 0 1.6-1.2L20.5 8H6.1"/><circle cx="9.5" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></svg>';
+const CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
 const PEOPLE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.8-3 3.2-4.6 6-4.6s5.2 1.6 6 4.6"/><path d="M16 5.2a3 3 0 0 1 0 5.6M18 14.6c1.6.6 2.6 2 3 4.4"/></svg>';
 
 let productsById = new Map();
@@ -79,8 +80,29 @@ function showToast(text) {
   const toast = document.querySelector('[data-toast]');
   toast.innerHTML = `${escapeHtml(text)} <a href="panier.html">Voir le panier</a>`;
   toast.hidden = false;
+  toast.classList.remove('is-leaving');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { toast.hidden = true; }, 3200);
+  toastTimer = setTimeout(() => {
+    toast.classList.add('is-leaving');
+    toastTimer = setTimeout(() => { toast.hidden = true; }, 200);
+  }, 3200);
+}
+
+// Retour visuel d'un ajout : le bouton passe en coche jaune, la pastille du panier rebondit.
+const doneTimers = new WeakMap();
+function celebrateAdd(button) {
+  button.innerHTML = CHECK_SVG;
+  button.classList.add('is-done');
+  clearTimeout(doneTimers.get(button));
+  doneTimers.set(button, setTimeout(() => {
+    button.innerHTML = CART_SVG;
+    button.classList.remove('is-done');
+  }, 1200));
+  document.querySelectorAll('[data-cart-badge]').forEach((badge) => {
+    badge.classList.remove('is-bump');
+    void badge.offsetWidth; // relance l'animation même si on ajoute plusieurs fois de suite
+    badge.classList.add('is-bump');
+  });
 }
 
 document.addEventListener('click', (event) => {
@@ -91,8 +113,7 @@ document.addEventListener('click', (event) => {
     // Un clic = 1 kg, 1 barquette, 1 pièce ou 1 panier de plus.
     const step = product.unit === 'kg' ? 1 : qtyStep(product.unit);
     Cart.put(product, Math.min(Cart.getQty(product.id) + step, 99));
-    add.classList.add('is-done');
-    setTimeout(() => add.classList.remove('is-done'), 1200);
+    celebrateAdd(add);
     showToast(`${product.name} ajouté au panier.`);
     return;
   }

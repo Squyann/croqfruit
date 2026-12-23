@@ -263,7 +263,7 @@ customElements.define('site-header', SiteHeader);
 customElements.define('site-footer', SiteFooter);
 customElements.define('dash-nav', DashNav);
 
-// Apparition en douceur des blocs [data-reveal] (page d'accueil), sauf si l'utilisateur
+// Apparition en douceur du contenu des blocs [data-animate] (page d'accueil, voir css/home.css), sauf si l'utilisateur
 // a demandé à réduire les animations. Sans IntersectionObserver, tout reste visible.
 if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
   document.documentElement.classList.add('reveal-on');
@@ -275,6 +275,6 @@ if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-mot
         observer.unobserve(entry.target);
       });
     }, { rootMargin: '0px 0px -8% 0px' });
-    document.querySelectorAll('[data-reveal]').forEach((el) => observer.observe(el));
+    document.querySelectorAll('[data-animate]').forEach((el) => observer.observe(el));
   });
 }
