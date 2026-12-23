@@ -24,8 +24,7 @@ function addButton(product) {
 }
 
 function priceHtml(product) {
-  const until = promoUntil(product);
-  return `<span class="price-big">${priceWithPromo(product)} ${product.unit === 'panier' ? '' : `<small>/ ${escapeHtml(product.unit)}</small>`}${until ? `<small class="promo-until">Promo ${escapeHtml(until)}</small>` : ''}</span>`;
+  return `<span class="price-big">${priceWithPromo(product)} ${product.unit === 'panier' ? '' : `<small>/ ${escapeHtml(product.unit)}</small>`}</span>`;
 }
 
 // Description d'un panier : « Pour 4 à 6 personnes. Le reste… » → ligne « personnes » + texte.
@@ -37,12 +36,13 @@ function splitBasketDescription(text) {
 function renderBasketCard(product) {
   const { people, rest } = splitBasketDescription(product.description);
   return `
-    <article class="basket-card">
-      <div class="basket-media tint-${productTint(product)}">${renderMedia(product)}${promoBadge(product)}</div>
+    <article class="basket-card${promoCardClass(product)}">
+      <div class="basket-media tint-${productTint(product)}">${renderMedia(product)}${promoBand(product)}</div>
       <div class="basket-body">
         <h3>${escapeHtml(product.name)}</h3>
         ${people ? `<span class="basket-people">${PEOPLE_SVG}${escapeHtml(people)}</span>` : ''}
         ${rest ? `<p class="basket-desc">${escapeHtml(rest)}</p>` : ''}
+        ${promoNote(product)}
         <div class="basket-foot">${priceHtml(product)}${addButton(product)}</div>
       </div>
     </article>`;
@@ -51,11 +51,12 @@ function renderBasketCard(product) {
 function renderTile(product) {
   const label = product.origin || product.category;
   return `
-    <article class="tile">
+    <article class="tile${promoCardClass(product)}">
       ${label ? `<span class="ribbon" data-cat="${escapeHtml(product.category || '')}">${product.origin ? '<span class="sr-only">Provenance : </span>' : ''}${escapeHtml(label)}</span>` : ''}
-      <div class="tile-media tint-${productTint(product)}">${renderMedia(product)}${promoBadge(product)}</div>
+      <div class="tile-media tint-${productTint(product)}">${renderMedia(product)}${promoBand(product)}</div>
       <h3>${escapeHtml(product.name)}</h3>
       <p class="tile-unit">${escapeHtml(saleUnitText(product.unit))}</p>
+      ${promoNote(product)}
       <div class="basket-foot">${priceHtml(product)}${addButton(product)}</div>
     </article>`;
 }
@@ -72,6 +73,29 @@ function renderHomeFilters() {
 function renderHomeGrid() {
   const visible = homeCategory === 'all' ? others : others.filter((p) => p.category === homeCategory);
   document.querySelector('[data-home-products]').innerHTML = visible.slice(0, HOME_PRODUCTS_SHOWN).map(renderTile).join('');
+}
+
+// ---------- bannière des promos ----------
+// Annonce les promos en cours et renvoie vers la boutique filtrée. Ce n'est pas une rangée de produits :
+// la limite de 5 produits et 3 paniers sur l'accueil reste entière.
+const PROMO_NAMES_SHOWN = 3;
+function renderPromoBanner(products) {
+  const promos = products.filter(promoActive);
+  if (promos.length === 0) return;
+  const percents = promos.filter((p) => p.promo_percent).map((p) => Number(p.promo_percent));
+  const best = Math.max(0, ...percents);
+  // Sur l'autocollant : la meilleure réduction ; « jusqu'à » dès que toutes les promos ne sont pas à ce taux.
+  const upTo = promos.some((p) => p.promo_type !== 'percent' || Number(p.promo_percent) !== best);
+  document.querySelector('[data-promo-sticker]').innerHTML = best
+    ? `${upTo ? '<small>jusqu\'à</small>' : ''}<strong>-${best} %</strong>`
+    : '<strong>Promo</strong>';
+  document.querySelector('[data-promo-title]').textContent = promos.length > 1 ? `${promos.length} promos en ce moment` : 'La promo du moment';
+  const more = promos.length - PROMO_NAMES_SHOWN;
+  document.querySelector('[data-promo-names]').innerHTML = promos.slice(0, PROMO_NAMES_SHOWN)
+    .map((p) => `<li>${escapeHtml(p.name)} <strong>${escapeHtml(promoLabel(p))}</strong></li>`).join('')
+    + (more > 0 ? `<li>et ${more} autre${more > 1 ? 's' : ''}</li>` : '');
+  document.querySelector('[data-promo-cta]').textContent = promos.length > 1 ? 'Voir les promos' : 'En profiter';
+  document.querySelector('[data-promo-banner]').hidden = false;
 }
 
 // ---------- ajout au panier ----------
@@ -149,14 +173,16 @@ function setupCarousel() {
   productsById = new Map(products.map((p) => [p.id, p]));
   Cart.refreshFrom(products);
 
-  const baskets = pickForHome(products.filter((p) => p.category === 'Paniers'), HOME_BASKETS_SHOWN);
+  renderPromoBanner(products);
+
+  const baskets = promosFirst(pickForHome(products.filter((p) => p.category === 'Paniers'), HOME_BASKETS_SHOWN));
   if (baskets.length) {
     document.querySelector('[data-baskets]').innerHTML = baskets.map(renderBasketCard).join('');
     document.querySelector('[data-home-baskets]').hidden = false;
     setupCarousel();
   }
 
-  others = pickForHome(products.filter((p) => p.category !== 'Paniers'), HOME_PRODUCTS_SHOWN);
+  others = promosFirst(pickForHome(products.filter((p) => p.category !== 'Paniers'), HOME_PRODUCTS_SHOWN));
   if (others.length === 0) return;
   renderHomeFilters();
   renderHomeGrid();

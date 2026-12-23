@@ -167,5 +167,12 @@ body.cart-open .cart-drawer{ transform: translateX(0); }
   .product-buy .stepper-qty{ font-size: 0.85rem; white-space: normal; line-height: 1.1; min-width: 0; }
   .product-price{ white-space: normal; }
   .product-unit{ white-space: nowrap; }
-  .promo-badge{ font-size: 0.7rem; padding: 0.25rem 0.5rem; top: 0.4rem; right: 0.4rem; }
+  .promo-note{ padding: 0.35rem 0.5rem; font-size: 0.78rem; }
+  /* Bandeau plus fin, et initiale (produit sans photo) remontée au-dessus */
+  .promo-band{ padding: 0.22rem 0.35rem 0.28rem; }
+  .promo-word{ font-size: 0.68rem; }
+  .promo-band strong{ font-size: 1.15rem; }
+  .promo-band--long .promo-word{ display: none; }
+  .promo-band--long strong{ font-size: 0.95rem; }
+  .is-promo .product-media .product-placeholder{ font-size: 2.8rem; margin-bottom: 1.6rem; }
 }

@@ -93,6 +93,36 @@
 .home-head--filters .filters{ flex: 1; justify-content: center; margin: 0; }
 @media (max-width: 900px){ .home-head--filters .filters{ order: 3; flex-basis: 100%; justify-content: flex-start; } }
 
+/* ---------- bannière des promos (affichée seulement s'il y en a) ---------- */
+.promo-banner{
+  display: flex; align-items: center; gap: 1.25rem clamp(1.25rem, 3vw, 2.25rem);
+  margin-block: 0.5rem clamp(0.75rem, 2vw, 1.25rem);
+  padding: clamp(1.1rem, 2.5vw, 1.5rem) clamp(1.1rem, 3vw, 2.25rem);
+  background: var(--apple); color: #fff; border-radius: var(--radius-lg); box-shadow: var(--shadow-md);
+}
+.promo-sticker{
+  flex: none; margin: 0; width: 7.25rem; height: 7.25rem; border-radius: 50%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: var(--yellow-bright); color: var(--yellow-ink); transform: rotate(-8deg);
+  font-family: var(--font-display); line-height: 1;
+}
+.promo-sticker strong{ font-weight: 600; font-size: 1.9rem; white-space: nowrap; }
+.promo-sticker small{ font-size: 0.9rem; margin-bottom: 0.15rem; }
+.promo-banner-text{ flex: 1; min-width: 0; }
+.promo-banner h2{ color: #fff; font-size: clamp(1.45rem, 1.1rem + 1.6vw, 2.1rem); }
+.promo-banner ul{ list-style: none; margin: 0.7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; font-size: 1.02rem; }
+.promo-banner li strong{ color: var(--yellow-bright); margin-left: 0.2rem; }
+.promo-banner .btn{ flex: none; }
+@media (max-width: 700px){
+  .promo-banner{ flex-wrap: wrap; gap: 1rem; margin-top: 1rem; }
+  .promo-sticker{ width: 5.5rem; height: 5.5rem; }
+  .promo-sticker strong{ font-size: 1.45rem; }
+  .promo-sticker small{ font-size: 0.75rem; }
+  .promo-banner-text{ flex: 1 1 10rem; }
+  .promo-banner ul{ gap: 0.25rem 1rem; font-size: 0.95rem; margin-top: 0.45rem; }
+  .promo-banner .btn{ flex: 1 1 100%; }
+}
+
 /* ---------- nos univers ---------- */
 .univers-grid{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(0.75rem, 1.5vw, 1.25rem); }
 .univers-card{
@@ -184,7 +214,7 @@
 @media (max-width: 700px){
   .basket-track{ grid-auto-columns: 78%; gap: 0.9rem; }
   .carousel-btn{ display: none; }
-  .basket-card{ grid-template-columns: 1fr; gap: 0.6rem; }
+  .basket-card{ grid-template-columns: 1fr; grid-template-rows: auto 1fr; gap: 0.6rem; }
   .basket-media{ aspect-ratio: 1.7; }
   .basket-body{ padding: 0 0.25rem 0.15rem; }
 }
@@ -207,6 +237,12 @@
 .tile-media .product-placeholder{ width: 104px; height: 104px; font-size: 2.6rem; }
 .tile h3{ font-family: var(--font); font-weight: 600; font-size: 1rem; color: var(--ink); }
 .tile-unit{ font-size: 0.8rem; color: var(--ink-soft); margin: 0.1rem 0 0.6rem; }
+/* Place du bandeau promo sous la photo, sans décaler les cartes voisines */
+.tile.is-promo .tile-media{ padding-bottom: 2.6rem; }
+.tile.is-promo .promo-band{ border-radius: var(--radius-sm); }
+.tile.is-promo .product-placeholder{ width: 80px; height: 80px; font-size: 2rem; }
+.promo-note + .basket-foot{ padding-top: 0.6rem; }
+.tile .promo-note{ margin: 0 0 0.2rem; }
 .tile .basket-foot{ margin-top: auto; align-items: flex-end; }
 .tile .price-big small{ display: block; margin-top: 0.2rem; }
 .tile .price-big{ font-size: 1.4rem; }
@@ -216,6 +252,12 @@
   .tile-media .product-placeholder{ width: 80px; height: 80px; font-size: 2rem; }
   .tile{ padding: 0.6rem 0.7rem 0.75rem; }
   .tile .price-big{ font-size: 1.2rem; }
+  .tile.is-promo .price-old{ display: block; }
+  .tile.is-promo .tile-media{ height: 116px; }
+  .promo-band{ padding-inline: 0.35rem; }
+  .promo-band strong{ font-size: 1.25rem; }
+  .promo-band--long .promo-word{ display: none; }
+  .promo-band--long strong{ font-size: 0.95rem; }
   .tile .add-btn{ width: 44px; height: 36px; }
 }
 
@@ -290,7 +332,13 @@
   .promise-check{ stroke-dasharray: 1; }
   .reveal-on .promise-list.is-visible .promise-check{ animation: draw .5s .55s ease-out backwards; }
 
-  .reveal-on .is-visible .promo-badge{ animation: pop .45s .4s var(--ease-out) backwards; }
+  /* Promos : un reflet passe une fois sur le bandeau, l'autocollant se colle */
+  .reveal-on .is-visible .promo-band::after{
+    content: ""; position: absolute; inset: 0; translate: 110% 0;
+    background: linear-gradient(100deg, transparent 35%, rgba(255,255,255,.55) 50%, transparent 65%);
+    animation: shine .9s .7s ease-out backwards;
+  }
+  .reveal-on .promo-banner.is-visible > .promo-sticker{ animation: stick .55s .2s var(--ease-out) backwards; }
   .reveal-on .steps.is-visible .step-num{ animation: pop .45s .3s var(--ease-out) backwards; }
 
   /* ---------- ajout au panier ---------- */
@@ -327,6 +375,8 @@
 @keyframes settle{ from{ rotate: -14deg; } 65%{ rotate: 3deg; } }
 @keyframes draw{ from{ stroke-dashoffset: 1; opacity: 0; } 15%{ opacity: 1; } to{ stroke-dashoffset: 0; } }
 @keyframes pop{ from{ opacity: 0; scale: .6; } 65%{ opacity: 1; scale: 1.08; } }
+@keyframes shine{ from{ translate: -110% 0; } }
+@keyframes stick{ from{ opacity: 0; scale: 1.5; rotate: 14deg; } 65%{ opacity: 1; scale: .95; } }
 @keyframes press{ from{ scale: .88; } 60%{ scale: 1.07; } }
 @keyframes bump{ 35%{ scale: 1.4; } 70%{ scale: .92; } }
 @keyframes toast-in{ from{ opacity: 0; translate: -50% 14px; } }

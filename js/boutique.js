@@ -67,8 +67,8 @@ function renderInfoBubble(product) {
 function renderProductCard(product) {
   const perKilo = pricePerKilo(product);
   return `
-    <article class="product-card" data-product-id="${product.id}">
-      <div class="product-media tint-${productTint(product)}">${renderMedia(product)}${promoBadge(product)}</div>
+    <article class="product-card${promoCardClass(product)}" data-product-id="${product.id}">
+      <div class="product-media tint-${productTint(product)}">${renderMedia(product)}${promoBand(product)}</div>
       <div class="product-body">
         <div class="product-title">
           <h3 class="product-name">${escapeHtml(product.name)}</h3>
@@ -80,15 +80,16 @@ function renderProductCard(product) {
           <div class="product-prices">
             <span class="product-price">${priceWithPromo(product)} <span class="product-unit">/ ${escapeHtml(product.unit)}</span></span>
             ${perKilo === null ? '' : `<span class="product-price-kilo">soit ${formatPrice(perKilo)} / kg</span>`}
-            ${promoUntil(product) ? `<span class="promo-until">Promo ${escapeHtml(promoUntil(product))}</span>` : ''}
           </div>
         </div>
+        ${promoNote(product)}
         <div data-qty-control>${renderBuyControl(product)}</div>
       </div>
     </article>`;
 }
 
-function renderFilters(categories, hasPromo) {
+function renderFilters(categories, promoCount) {
+  const hasPromo = promoCount > 0;
   const container = document.getElementById('filters');
   if (categories.length <= 1 && !hasPromo) {
     container.innerHTML = '';
@@ -99,9 +100,9 @@ function renderFilters(categories, hasPromo) {
   const chips = ['all', ...(hasPromo ? [PROMO_FILTER] : []), ...categories];
   container.innerHTML = chips
     .map((cat) => {
-      const label = cat === 'all' ? 'Tous' : cat === PROMO_FILTER ? 'Promos' : escapeHtml(cat);
+      const label = cat === 'all' ? 'Tous' : cat === PROMO_FILTER ? `Promos <span class="filter-count">${promoCount}</span>` : escapeHtml(cat);
       const active = cat === activeCategory ? ' is-active' : '';
-      return `<button type="button" class="filter-chip${active}" data-category="${escapeHtml(cat)}" aria-pressed="${cat === activeCategory}">${label}</button>`;
+      return `<button type="button" class="filter-chip${cat === PROMO_FILTER ? ' filter-chip--promo' : ''}${active}" data-category="${escapeHtml(cat)}" aria-pressed="${cat === activeCategory}">${label}</button>`;
     })
     .join('');
 }
@@ -155,17 +156,17 @@ async function loadProducts() {
     return;
   }
 
-  allProducts = products;
+  allProducts = promosFirst(products); // les promos en tête de chaque rayon
   productsById = new Map(products.map((p) => [p.id, p]));
 
   // Pendant une recherche, seuls les rayons des produits trouvés sont proposés.
   const matching = searchQuery ? products.filter((p) => matchesSearch(p)) : products;
   const categories = [...new Set(matching.map((p) => p.category).filter(Boolean))];
-  const hasPromo = matching.some(promoActive);
+  const promoCount = matching.filter(promoActive).length;
   // Lien depuis l'accueil (boutique.html?cat=Fruits) : le rayon demandé est présélectionné s'il existe.
   const wanted = new URLSearchParams(window.location.search).get('cat');
-  if (wanted && (categories.includes(wanted) || (wanted === PROMO_FILTER && hasPromo))) activeCategory = wanted;
-  renderFilters(categories, hasPromo);
+  if (wanted && (categories.includes(wanted) || (wanted === PROMO_FILTER && promoCount > 0))) activeCategory = wanted;
+  renderFilters(categories, promoCount);
   Cart.refreshFrom(products);
   renderGrid();
 }

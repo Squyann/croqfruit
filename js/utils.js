@@ -22,7 +22,7 @@ function formatPrice(value) {
 // du poids d'une unité renseigné par l'admin. Renvoie null si le produit se vend au kilo ou si le poids est inconnu.
 function pricePerKilo(product) {
   if (!product.unit_weight_grams || product.unit.trim().toLowerCase() === 'kg') return null;
-  return (product.price * 1000) / product.unit_weight_grams;
+  return ((promoUnitPrice(product) ?? product.price) * 1000) / product.unit_weight_grams; // prix remisé si promo en %
 }
 
 // ---------- types de vente et catégories (mêmes valeurs que les contraintes de la table products) ----------
@@ -260,9 +260,48 @@ function promoUntil(product) {
   return `jusqu'au ${parseDay(product.promo_ends_on).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}`;
 }
 
-// Pastille jaune posée sur la photo du produit.
-function promoBadge(product) {
-  return promoActive(product) ? `<span class="promo-badge"><span class="sr-only">Promotion : </span>${escapeHtml(promoLabel(product))}</span>` : '';
+// Bandeau rouge posé en bas de la photo du produit : « PROMO -20 % ».
+// Hors simple pourcentage, le libellé est plus long : il est écrit un peu plus petit.
+function promoBand(product) {
+  if (!promoActive(product)) return '';
+  const long = product.promo_type === 'percent' ? '' : ' promo-band--long';
+  const free = Number(product.promo_free_qty);
+  // Version courte de « 3 achetés + 1 offert », pour tenir sur une ligne ; l'encadré détaille le calcul.
+  const label = product.promo_type === 'buy_get' ? `${Number(product.promo_qty)} + ${free} offert${free > 1 ? 's' : ''}` : promoLabel(product);
+  return `<span class="promo-band${long}"><span class="promo-word">Promo</span> <strong>${escapeHtml(label)}</strong></span>`;
+}
+
+// Classe ajoutée à la carte d'un produit en promo (contour rouge).
+function promoCardClass(product) {
+  return promoActive(product) ? ' is-promo' : '';
+}
+
+// Ce que le client gagne, en euros : « Vous économisez 1,39 € / kg »,
+// « 4 pièces pour 6,00 € au lieu de 8,00 € », « Dès 3 kg : 2,48 € / kg au lieu de 3,10 € ».
+function promoGain(product) {
+  if (!promoActive(product)) return '';
+  const price = Number(product.price);
+  const lot = (qty) => `${formatQty(qty, product.unit)} pour ${formatPrice(price * qty - promoDiscount(product, qty))} au lieu de ${formatPrice(price * qty)}`;
+  const x = Number(product.promo_qty);
+  switch (product.promo_type) {
+    case 'percent': return `Vous économisez ${formatPrice(price - promoUnitPrice(product))}${product.unit === 'panier' ? '' : ` / ${product.unit}`}`;
+    case 'percent_from': return `Dès ${formatQty(x, product.unit)} : ${formatPrice(Math.round(price * (100 - Number(product.promo_percent))) / 100)} / ${product.unit} au lieu de ${formatPrice(price)}`;
+    case 'buy_get': return lot(x + Number(product.promo_free_qty));
+    case 'bundle': return lot(x);
+    default: return '';
+  }
+}
+
+// Encadré sous le prix : le gain, puis la date de fin s'il y en a une.
+function promoNote(product) {
+  if (!promoActive(product)) return '';
+  const until = promoUntil(product);
+  return `<p class="promo-note"><strong>${escapeHtml(promoGain(product)).replace(/ (?=€)/g, '&nbsp;')}</strong>${until ? ` <span>${escapeHtml(until)}</span>` : ''}</p>`;
+}
+
+// Produits en promo d'abord, sans changer l'ordre du reste.
+function promosFirst(products) {
+  return [...products.filter(promoActive), ...products.filter((p) => !promoActive(p))];
 }
 
 // Prix d'un produit, barré et remplacé par le prix remisé pour une réduction en pourcentage.
@@ -270,7 +309,7 @@ function priceWithPromo(product) {
   const reduced = promoUnitPrice(product);
   return reduced === null
     ? formatPrice(product.price)
-    : `<s class="price-old"><span class="sr-only">Au lieu de </span>${formatPrice(product.price)}</s> ${formatPrice(reduced)}`;
+    : `<s class="price-old"><span class="sr-only">Au lieu de </span>${formatPrice(product.price)}</s> <span class="price-now">${formatPrice(reduced)}</span>`;
 }
 
 function renderMedia(product, sizeClass) {

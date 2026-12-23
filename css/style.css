@@ -806,16 +806,30 @@ body.is-checking main{ visibility: hidden; }
 
 /* ---------- Promotions ---------- */
 .product-media, .tile-media, .basket-media{ position: relative; }
-.promo-badge{
-  position: absolute; top: 0.6rem; right: 0.6rem; z-index: 1;
-  max-width: calc(100% - 1.2rem);
-  padding: 0.3rem 0.65rem; border-radius: 999px;
-  background: var(--yellow); color: var(--yellow-ink);
-  font-family: var(--font); font-size: 0.78rem; font-weight: 700; line-height: 1.15; text-align: center;
-  box-shadow: 0 2px 8px rgba(28, 42, 28, 0.15);
+/* Rouge de la pomme du logo : réservé aux promos, pour qu'elles ressortent du jaune et du vert du site */
+/* Contour vers l'intérieur : il n'est ni coupé par le carrousel, ni remplacé par l'ombre au survol */
+.is-promo.product-card, .is-promo.tile, .is-promo.basket-card{ outline: 2.5px solid var(--apple); outline-offset: -2.5px; }
+.promo-band{
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; overflow: hidden;
+  display: flex; align-items: baseline; justify-content: center; gap: 0.5rem;
+  padding: 0.35rem 0.6rem 0.4rem;
+  background: var(--apple); color: #fff; line-height: 1.1; text-align: center;
 }
+.promo-word{ font-size: 0.78rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+.promo-band strong{ font-family: var(--font-display); font-weight: 600; font-size: 1.5rem; white-space: nowrap; }
+.promo-band--long strong{ font-size: 1.08rem; white-space: normal; }
+.price-now{ color: var(--apple); }
+/* Ce que le client gagne, sous le prix */
+.promo-note{ margin: 0.5rem 0 0; padding: 0.4rem 0.65rem; border-radius: var(--radius-sm); background: #FBE4DD; color: #8E2010; font-size: 0.82rem; line-height: 1.35; }
+.promo-note strong{ font-weight: 700; }
+.promo-note span{ display: block; font-size: 0.76rem; }
+/* Filtre « Promos » de la boutique */
+.filter-chip--promo{ border-color: var(--apple); color: var(--apple); font-weight: 700; }
+.filter-chip--promo:hover{ border-color: var(--apple); background: #FBE4DD; }
+.filter-chip--promo.is-active{ background: var(--apple); border-color: var(--apple); font-weight: 700; }
+.filter-count{ display: inline-block; min-width: 1.5em; margin-left: 0.25em; padding: 0 0.4em; border-radius: 999px; background: var(--apple); color: #fff; font-size: 0.8em; text-align: center; }
+.is-active .filter-count{ background: #fff; color: var(--apple); }
 .price-old{ font-size: 0.68em; font-weight: 500; color: var(--ink-soft); margin-right: 0.15em; text-decoration-thickness: 1.5px; }
-.promo-until, .price-big .promo-until{ display: block; margin-top: 0.2rem; font-family: var(--font); font-size: 0.75rem; font-weight: 600; color: var(--orange); }
 .line-promo{ display: block; font-size: 0.8rem; font-weight: 600; color: var(--forest); }
 .line-promo-hint{ display: block; font-size: 0.78rem; color: var(--orange); }
 .line-total .price-old, .cart-row-price .price-old{ font-size: 0.85em; }
