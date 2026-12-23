@@ -18,7 +18,7 @@ Le site est hébergé chez Hostinger (adresse provisoire : `whitesmoke-parrot-34
 
 **Pourquoi un ancien style peut s'afficher.** Les navigateurs gardent en mémoire les fichiers CSS et JavaScript. Deux protections évitent qu'un visiteur voie une page neuve avec un ancien style :
 
-- chaque page charge ses fichiers avec un numéro de version (`css/style.css?v=20261223a`). **Après toute modification d'un fichier CSS ou JS, changer ce numéro dans toutes les pages** (rechercher `?v=20261223a` et remplacer par la date du jour, dans tous les fichiers `.html`) : les navigateurs téléchargent alors la nouvelle version ;
+- chaque page charge ses fichiers avec un numéro de version (`css/style.css?v=20261223b`). **Après toute modification d'un fichier CSS ou JS, changer ce numéro dans toutes les pages** (rechercher `?v=20261223b` et remplacer par la date du jour, dans tous les fichiers `.html`) : les navigateurs téléchargent alors la nouvelle version ;
 - `.htaccess` demande aux navigateurs de revérifier pages, styles et scripts à chaque visite.
 
 Si l'ancien style apparaît malgré tout : Ctrl + F5 dans le navigateur, et dans hPanel, vider le cache du CDN Hostinger.
@@ -62,6 +62,12 @@ Un compte devient administrateur quand sa ligne `profiles.role` vaut `admin` (à
 - Commandes : liste filtrable (recherche, statut, jour de livraison), fiche commande avec validation par SMS, changement de statut, suivi du règlement et note interne. Le menu affiche le nombre de commandes à valider (et de messages non lus), mis à jour chaque minute.
 - Livraisons : tournées à venir, zones desservies et créneaux (voir ci-dessous).
 - Messages : boîte de réception du formulaire de contact (voir ci-dessous).
+
+## Décorations de saison
+
+*Administration* > *Décorations* : **Automatique** (selon la date), un thème affiché en permanence, ou **Aucune**. Le réglage est dans la table `site_settings` (une seule ligne, lisible par tous, modifiable par un admin).
+
+Thème disponible : **Noël et Nouvel An**, du 1er décembre au 6 janvier (heure de Paris). Bonnet sur le logo et guirlande lumineuse sur les pages publiques ; sur l'accueil, neige légère et étiquette « Joyeuses fêtes », puis « Bonne année » en janvier. Rien pendant la commande (`commande.html`) ni dans l'administration. Si l'appareil demande de réduire les animations, rien ne bouge et la neige n'est pas affichée. Tout est dans `js/decor.js` et `css/decor.css`, avec la marche à suivre pour ajouter une saison (la base accepte déjà `hiver`, `printemps`, `ete`, `automne`).
 
 ## Formulaire de contact
 
@@ -149,6 +155,7 @@ css/dashboard.css   espace client et administration
 fonts/              polices du site (Fredoka pour les titres, DM Sans pour le texte), hébergées sur le site, licence libre OFL (fichiers LICENSE-*.txt)
 img/                logo (complet et version courte pour mobile), icône 192 px, photo de la bannière, visuels des rayons (img/rayons/) et photos des paniers (img/paniers/)
 js/layout.js        en-tête, pied de page et menus (balises <site-header>, <site-footer>, <dash-nav>)
+js/decor.js, css/decor.css   décorations de saison (voir « Décorations de saison »)
 js/vendor/          bibliothèque Supabase hébergée sur le site, version figée (voir js/vendor/README.md)
 js/supabase-client.js   connexion Supabase + lecture des produits
 js/auth.js          état de connexion partagé, déconnexion, réinitialisation du mot de passe, messages d'erreur
@@ -197,6 +204,7 @@ Projet : **CroqFruits** (région UE, Irlande). L'URL et la clé publique (`sb_pu
 Tables actuelles :
 
 - `products` — `id`, `name`, `description`, `price`, `unit`, `unit_weight_grams` (poids d'une unité, pour le prix au kilo), `origin` (provenance), `category`, `image_url`, `in_stock`. Le public ne lit que les produits `in_stock` ; seul un admin peut créer, modifier, supprimer ou voir les produits masqués. Aucun produit n'est codé en dur dans le site. La base impose les mêmes limites que le formulaire : nom (1 à 120 caractères) obligatoire, `unit` parmi `kg`, `barquette`, `pièce`, `panier`, `category` parmi `Fruits`, `Légumes`, `Paniers`, `Épicerie` (vide accepté pour un ancien produit, mais le formulaire l'exige), prix positif ou nul, poids d'une unité entre 1 et 50 000 g, description 600 caractères au maximum. Promotion : `promo_type` (`percent`, `buy_get`, `bundle`, `percent_from` ou vide), `promo_percent` (1 à 90), `promo_qty` (X), `promo_free_qty` (Y), `promo_bundle_price`, `promo_ends_on` (dernier jour) ; la contrainte `products_promo_check` exige les bons champs pour chaque type et rien d'autre. `featured` : mis en avant sur l'accueil (3 paniers et 5 autres produits au plus, vérifié par le déclencheur `products_featured_limit`).
+- `site_settings` — une seule ligne : `decor` (`auto`, `none` ou un thème), `updated_at`. Lecture publique ; seul un admin modifie `decor`.
 - `profiles` — `id` (réf. `auth.users`), `full_name`, `phone`, `email`, `role` (`customer` par défaut, `admin` à positionner en base), `created_at`. Remplie automatiquement à l'inscription par un déclencheur ; un client ne lit que sa propre ligne, un admin lit toutes les lignes. Un client ne peut modifier que `full_name` et `phone` (droits limités à ces deux colonnes) : ni son rôle, ni son email.
 - `delivery_zones` (nom, codes postaux, frais, seuil de gratuité, minimum) et `delivery_slots` (jour, plage horaire, capacité) — lisibles par tous (la page « Livraison » et le formulaire de commande en ont besoin), modifiables par un admin uniquement.
 - `orders` — commande avec coordonnées et adresse recopiées au moment de l'achat, créneau, montants, statut, règlement, note interne. Un client ne lit que ses commandes, un admin les lit toutes et peut les modifier ; **personne ne peut en insérer directement** : tout passe par `place_order`.

@@ -242,6 +242,7 @@ const DASH_SETS = {
       ['admin/clients.html', 'Clients', 'clients'],
       ['admin/livraisons.html', 'Livraisons', 'livraisons'],
       ['admin/messages.html', 'Messages', 'messages'],
+      ['admin/decorations.html', 'Décorations', 'decorations'],
     ],
     extra: `<li><a class="dash-nav-muted" href="${ROOT}index.html">Retour au site</a></li>`,
   },

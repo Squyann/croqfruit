@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="fr" data-root="../">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Décorations — Administration CroqFruits</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preload" href="../fonts/dm-sans-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/fredoka-wght.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/style.css?v=20261223b">
+<link rel="stylesheet" href="../css/dashboard.css?v=20261223b">
+<script src="../js/layout.js?v=20261223b"></script>
+<script src="../js/decor.js?v=20261223b"></script>
+</head>
+<body class="is-checking">
+
+<site-header variant="admin"></site-header>
+
+<main class="wrap dash">
+  <dash-nav set="admin" active="decorations"></dash-nav>
+
+  <div class="dash-main">
+    <div class="dash-head">
+      <div>
+        <span class="eyebrow">Administration</span>
+        <h1>Décorations</h1>
+        <p>L'ambiance de saison affichée aux clients : bonnet sur le logo, guirlande, neige sur l'accueil…</p>
+      </div>
+      <a class="btn btn-ghost" href="../index.html" target="_blank">Voir le site</a>
+    </div>
+
+    <p class="msg" data-notice hidden></p>
+
+    <section class="panel">
+      <h2>Décoration du site</h2>
+      <form class="form" id="decor-form">
+        <fieldset class="choice-list" id="decor-choices" disabled>
+          <legend class="sr-only">Décoration à afficher</legend>
+          <p class="msg">Chargement…</p>
+        </fieldset>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" disabled>Enregistrer</button>
+        </div>
+      </form>
+    </section>
+
+    <p class="callout">Les décorations n'apparaissent ni pendant la commande, ni dans l'administration. Un changement est visible dès qu'un client ouvre ou recharge une page.</p>
+  </div>
+</main>
+
+<script src="../js/vendor/supabase.js?v=20261223b"></script>
+<script src="../js/supabase-client.js?v=20261223b"></script>
+<script src="../js/utils.js?v=20261223b"></script>
+<script src="../js/auth.js?v=20261223b"></script>
+<script src="../js/admin.js?v=20261223b"></script>
+<script src="../js/admin-decorations.js?v=20261223b"></script>
+</body>
+</html>
